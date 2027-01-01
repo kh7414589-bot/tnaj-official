@@ -508,6 +508,205 @@
     width: 0%;
     transition: width 0.2s;
   }
+
+  /* ===== ANGGOTA, BAI'AT & INSTALL APK ===== */
+  .gate-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, #071330 0%, #0b1d45 55%, #173473 100%);
+    z-index: 2000;
+    overflow-y: auto;
+    padding: 16px 12px 32px;
+    display: none;
+  }
+  .gate-overlay.open { display: block; }
+  .gate-card {
+    max-width: 500px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px 16px;
+    border-top: 5px solid var(--gold);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.4);
+  }
+  .gate-banner {
+    background: linear-gradient(135deg, #0b1d45, #173473);
+    color: var(--gold-bright);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .gate-banner h1 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    line-height: 1.4;
+    color: var(--gold-bright);
+  }
+  .gate-banner p {
+    margin: 6px 0 0;
+    font-size: 11px;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+  .gate-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .gate-tab {
+    padding: 9px 8px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .gate-tab.active {
+    background: var(--navy);
+    color: var(--gold-bright);
+    border-color: var(--gold);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .photo-preview-box {
+    width: 78px;
+    height: 78px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid var(--gold);
+    background: #f1f5f9;
+    display: block;
+    margin-top: 6px;
+  }
+  .member-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    box-shadow: 0 2px 6px rgba(11,29,69,0.05);
+  }
+  .member-card.is-kholifah { border-left: 4px solid var(--gold); }
+  .member-card.is-syarifah { border-left: 4px solid #7c3aed; }
+  .member-card.is-jamaah { border-left: 4px solid #0ea5e9; }
+  .member-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #0b1d45, #173473);
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+    border: 1.5px solid var(--gold);
+  }
+  .member-info { flex: 1; min-width: 0; }
+  .member-name {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1.25;
+  }
+  .member-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 4px;
+    margin-right: 4px;
+  }
+  .badge-kholifah { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .badge-syarifah { background: #f3e8ff; color: #6b21a8; border: 1px solid #a855f7; }
+  .badge-jamaah { background: #e0f2fe; color: #0369a1; border: 1px solid #38bdf8; }
+  .member-meta {
+    font-size: 11.5px;
+    color: #334155;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .member-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    border-radius: 8px;
+    font-weight: 800;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-danger-sm { background: #fee2e2; color: #b91c1c; }
+  .btn-edit-sm { background: #e0e7ff; color: #1e3a8a; }
+  .install-banner {
+    background: linear-gradient(135deg, #0b1d45 0%, #173473 100%);
+    color: #fff;
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .install-banner.show { display: block; }
+  .install-banner h3 {
+    margin: 0 0 4px;
+    color: var(--gold-bright);
+    font-size: 14px;
+  }
+  .install-banner p {
+    margin: 0 0 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #e2e8f0;
+  }
+  .select-fld {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: #0f172a;
+    margin-top: 4px;
+  }
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .summary-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .summary-num { font-size: 17px; font-weight: 900; color: var(--navy); }
+  .summary-lbl { font-size: 10.5px; font-weight: 700; color: #475569; }
+
 </style>
 </head>
 <body>
@@ -540,6 +739,8 @@
     </div>
     <nav class="drawer-nav">
       <button type="button" class="nav-item active" data-page="home">🏠 Beranda (Foto &amp; Video)</button>
+      <button type="button" class="nav-item" data-page="jamaah">👥 Data Jamaah &amp; Kholifah</button>
+      <button type="button" class="nav-item" data-page="profil">🪪 Profil Saya &amp; Status</button>
       <button type="button" class="nav-item" data-page="pengurus">🏛️ Susunan Kepengurusan</button>
       <div class="nav-sep"></div>
       <button type="button" class="nav-item" data-page="katalog">🛍️ Produk &amp; Layanan Digital</button>
@@ -559,6 +760,14 @@
 
     <!-- HALAMAN: BERANDA (UPLOAD & FEED FOTO/VIDEO KEGIATAN) -->
     <section class="page active" id="page-home">
+      <div class="install-banner" id="installBannerHome">
+        <h3>📲 Wajib Install APK TNAJ</h3>
+        <p id="installBannerText">Agar notifikasi, akses cepat, dan login otomatis berdasarkan No HP berjalan lancar di semua perangkat, silakan install APK TNAJ sekarang.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold" id="btnTriggerInstall" style="flex:1;">Install APK TNAJ Sekarang</button>
+          <button type="button" class="btn btn-navy" id="btnInstallHelp" style="border:1px solid var(--gold);">Cara Install</button>
+        </div>
+      </div>
       <div class="card card-gold">
         <h1 class="section-title">Galeri &amp; Video Kegiatan</h1>
         <p class="muted" style="margin:0 0 12px;">
@@ -592,6 +801,55 @@
       </div>
 
       <div id="orgList"></div>
+    </section>
+
+        <!-- HALAMAN: DATA JAMAAH & KHOLIFAH (NASIONAL) -->
+    <section class="page" id="page-jamaah">
+      <div class="card card-gold">
+        <h1 class="section-title">Data Jamaah &amp; Kholifah (Nasional)</h1>
+        <p class="muted" style="margin:0 0 10px;">
+          Tersusun otomatis: <b>Kholifah</b> urut sesuai Nomor Kholifah, <b>Syarifah</b> urut sesuai Tahun Syarifah, lalu <b>Jamaah</b>.
+        </p>
+        <div class="summary-row">
+          <div class="summary-box">
+            <div class="summary-num" id="cntKholifah">0</div>
+            <div class="summary-lbl">Kholifah</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-num" id="cntSyarifah">0</div>
+            <div class="summary-lbl">Syarifah</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-num" id="cntJamaah">0</div>
+            <div class="summary-lbl">Jamaah</div>
+          </div>
+        </div>
+        <div id="jamaahActionBar" style="display:none;gap:8px;flex-direction:column;">
+          <button type="button" class="btn btn-gold btn-block" id="btnOpenBaiatModal">➕ Daftarkan Jamaah Bai'at Baru</button>
+          <button type="button" class="btn btn-navy btn-block" id="btnOpenManualMember" style="display:none;">➕ Daftarkan Anggota Manual (Admin)</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px;">
+        <input type="text" id="memberSearch" placeholder="🔍 Cari nama, No Kholifah, desa, kabupaten, provinsi..." style="margin-top:0;">
+        <select id="memberProvFilter" class="select-fld" style="margin-top:8px;">
+          <option value="">Semua Provinsi (Nasional)</option>
+        </select>
+      </div>
+
+      <div class="filter-row" id="memberFilterRow">
+        <button type="button" class="filter-pill active" data-mfilter="all">Semua</button>
+        <button type="button" class="filter-pill" data-mfilter="kholifah">Kholifah</button>
+        <button type="button" class="filter-pill" data-mfilter="syarifah">Syarifah</button>
+        <button type="button" class="filter-pill" data-mfilter="jamaah">Jamaah</button>
+      </div>
+
+      <div id="memberList"></div>
+    </section>
+
+    <!-- HALAMAN: PROFIL SAYA & NAIK KHOLIFAH -->
+    <section class="page" id="page-profil">
+      <div class="card card-gold" id="myProfileCard"></div>
     </section>
 
     <!-- HALAMAN: KATALOG (SIAP DISAMBUNG) -->
@@ -725,6 +983,273 @@
     <img id="lightboxImg" class="lightbox-img" alt="Pratinjau Foto">
   </div>
 
+    <!-- ===== GERBANG MASUK ANGGOTA (ONBOARDING / AUTO-LOGIN NO HP) ===== -->
+  <div class="gate-overlay" id="memberGateOverlay" aria-label="Pendaftaran dan Masuk Anggota TNAJ">
+    <div class="gate-card">
+      <div class="gate-banner">
+        <h1>JAMAAH THORIQOH NAQSYABANDIYAH AL KHOLIDIYAH JALALIAH BANDAR TINGGI SIMALUNGUN</h1>
+        <p>Portal Resmi Data Anggota, Kholifah, Syarifah &amp; Dokumentasi Kegiatan</p>
+      </div>
+
+      <div class="gate-tabs">
+        <button type="button" class="gate-tab active" data-gtab="register">📝 Daftar Anggota Terdaftar</button>
+        <button type="button" class="gate-tab" data-gtab="login">📱 Masuk dengan No HP</button>
+      </div>
+
+      <!-- TAB 1: PENDAFTARAN ANGGOTA YANG SUDAH TERDAFTAR -->
+      <div id="gateTabRegister">
+        <p class="muted" style="margin:0 0 8px;font-size:12px;">
+          Khusus anggota yang sudah terdaftar sebelumnya, wajib melengkapi data di bawah ini untuk masuk ke beranda.
+        </p>
+
+        <label class="fld" for="regName">Nama / Nama Kholifah / Syarifah *</label>
+        <input type="text" id="regName" placeholder="Tulis nama lengkap Anda">
+
+        <label class="fld" for="regPhone">Nomor HP (untuk masuk otomatis nanti) *</label>
+        <input type="tel" id="regPhone" inputmode="tel" placeholder="Contoh: 081234567890">
+
+        <label class="fld" for="regPhoto">Upload Foto Sendiri dari Galeri *</label>
+        <input type="file" id="regPhoto" accept="image/*" style="padding:6px 0;">
+        <img id="regPhotoPreview" class="photo-preview-box" style="display:none;" alt="Pratinjau Foto">
+
+        <div class="grid-2" style="margin-top:4px;">
+          <div>
+            <label class="fld" for="regDesa">Desa / Kelurahan *</label>
+            <input type="text" id="regDesa" placeholder="Nama desa">
+          </div>
+          <div>
+            <label class="fld" for="regKec">Kecamatan *</label>
+            <input type="text" id="regKec" placeholder="Nama kecamatan">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="fld" for="regKab">Kabupaten / Kota *</label>
+            <input type="text" id="regKab" placeholder="Nama kabupaten">
+          </div>
+          <div>
+            <label class="fld" for="regProv">Provinsi *</label>
+            <input type="text" id="regProv" placeholder="Nama provinsi">
+          </div>
+        </div>
+
+        <label class="fld" for="regStatus">Status Keanggotaan</label>
+        <select id="regStatus" class="select-fld">
+          <option value="jamaah">Jamaah (Belum Kholifah / Syarifah)</option>
+          <option value="kholifah">Kholifah / Syeckh Muda</option>
+          <option value="syarifah">Syarifah</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label class="fld" for="regNoKholifah">Nomor Kholifah</label>
+            <input type="text" id="regNoKholifah" inputmode="numeric" placeholder="Kosongkan jika belum">
+          </div>
+          <div>
+            <label class="fld" for="regTahunSM">Tahun Syeckh Muda / Syarifah</label>
+            <input type="number" id="regTahunSM" inputmode="numeric" min="1950" max="2100" placeholder="Contoh: 2022">
+          </div>
+        </div>
+
+        <div id="regKajiWrap">
+          <label class="fld" for="regKaji">Jika belum Kholifah, apa nama kajinya?</label>
+          <input type="text" id="regKaji" placeholder="Contoh: Ismu Dzat (Dzikir 5000x)">
+        </div>
+
+        <div id="regStatusMsg" class="muted" style="margin-top:8px;font-weight:700;color:#b45309;"></div>
+        <button type="button" class="btn btn-gold btn-block" id="btnSubmitRegister" style="margin-top:12px;">Simpan &amp; Masuk Beranda</button>
+      </div>
+
+      <!-- TAB 2: MASUK OTOMATIS DENGAN NO HP -->
+      <div id="gateTabLogin" style="display:none;">
+        <p class="muted" style="margin:0 0 10px;font-size:12px;">
+          Sudah pernah mendaftar sebelumnya? Masukkan Nomor HP Anda untuk langsung masuk kembali secara otomatis.
+        </p>
+        <label class="fld" for="loginPhoneInput">Nomor HP Terdaftar</label>
+        <input type="tel" id="loginPhoneInput" inputmode="tel" placeholder="Contoh: 081234567890">
+        <div id="loginStatusMsg" class="muted" style="margin-top:8px;font-weight:700;color:#b91c1c;"></div>
+        <button type="button" class="btn btn-navy btn-block" id="btnMemberPhoneLogin" style="margin-top:12px;">Masuk Otomatis</button>
+      </div>
+
+      <div style="text-align:center;margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;">
+        <button type="button" id="btnGateAdminShortcut" style="background:none;border:none;color:#475569;font-size:11.5px;font-weight:700;text-decoration:underline;cursor:pointer;">
+          Akses Pengurus / Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DAFTAR JAMAAH BAI'AT BARU (KHOLIFAH / ADMIN) ===== -->
+  <div class="modal-bg" id="baiatModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);font-size:16px;">Daftarkan Jamaah Bai'at Baru</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseBaiatModal">✕</button>
+      </div>
+      <p class="muted" style="margin:0 0 8px;font-size:12px;">
+        Kaji otomatis tercatat: <b>Ismu Dzat (Dzikir 5000x)</b>.
+      </p>
+
+      <label class="fld" for="bName">Nama Lengkap Jamaah *</label>
+      <input type="text" id="bName" placeholder="Tulis nama jamaah baru">
+
+      <label class="fld" for="bPhone">Nomor HP Jamaah (untuk login otomatis) *</label>
+      <input type="tel" id="bPhone" inputmode="tel" placeholder="Contoh: 081234567890">
+
+      <label class="fld" for="bPhoto">Upload Foto Jamaah dari Galeri (opsional)</label>
+      <input type="file" id="bPhoto" accept="image/*" style="padding:6px 0;">
+      <img id="bPhotoPreview" class="photo-preview-box" style="display:none;" alt="Pratinjau Foto Jamaah">
+
+      <div class="grid-2">
+        <div>
+          <label class="fld" for="bDesa">Desa / Kelurahan *</label>
+          <input type="text" id="bDesa" placeholder="Desa">
+        </div>
+        <div>
+          <label class="fld" for="bKec">Kecamatan *</label>
+          <input type="text" id="bKec" placeholder="Kecamatan">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="fld" for="bKab">Kabupaten / Kota *</label>
+          <input type="text" id="bKab" placeholder="Kabupaten">
+        </div>
+        <div>
+          <label class="fld" for="bProv">Provinsi *</label>
+          <input type="text" id="bProv" placeholder="Provinsi">
+        </div>
+      </div>
+
+      <label class="fld" for="bKaji">Kaji (Otomatis)</label>
+      <input type="text" id="bKaji" value="Ismu Dzat (Dzikir 5000x)" readonly style="background:#f1f5f9;font-weight:800;color:var(--navy);">
+
+      <label class="fld" for="bDateTime">Tanggal, Hari &amp; Jam Bai'at *</label>
+      <input type="datetime-local" id="bDateTime">
+      <div id="bDayLabel" class="muted" style="font-size:11.5px;margin-top:3px;font-weight:700;color:var(--navy);"></div>
+
+      <label class="fld" for="bByKholifah">Nama Kholifah yang Membai'at *</label>
+      <input type="text" id="bByKholifah" placeholder="Otomatis terisi nama Kholifah login">
+
+      <button type="button" class="btn btn-gold btn-block" id="btnSaveBaiat" style="margin-top:14px;">Simpan Jamaah Bai'at Baru</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL NAIK KHOLIFAH / SYARIFAH (DIUBAH SENDIRI OLEH JAMAAH / ADMIN) ===== -->
+  <div class="modal-bg" id="upgradeModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);font-size:16px;">Update Status: Naik Kholifah / Syarifah</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseUpgradeModal">✕</button>
+      </div>
+      <input type="hidden" id="upMemId">
+      <label class="fld" for="upMemStatus">Status Baru *</label>
+      <select id="upMemStatus" class="select-fld">
+        <option value="kholifah">Kholifah / Syeckh Muda</option>
+        <option value="syarifah">Syarifah</option>
+      </select>
+      <div class="grid-2">
+        <div>
+          <label class="fld" for="upNoKholifah">Nomor Kholifah</label>
+          <input type="text" id="upNoKholifah" inputmode="numeric" placeholder="Isi no kholifah">
+        </div>
+        <div>
+          <label class="fld" for="upTahunSM">Tahun Pengangkatan</label>
+          <input type="number" id="upTahunSM" inputmode="numeric" min="1950" max="2100" placeholder="Contoh: 2027">
+        </div>
+      </div>
+      <label class="fld" for="upDate">Tanggal, Bulan &amp; Tahun Pengangkatan *</label>
+      <input type="date" id="upDate">
+      <label class="fld" for="upLokasi">Lokasi Pengangkatan *</label>
+      <input type="text" id="upLokasi" placeholder="Contoh: Bandar Tinggi, Simalungun">
+      <label class="fld" for="upByKholifah">Nama Kholifah yang Mengangkat / Menambahkan *</label>
+      <input type="text" id="upByKholifah" placeholder="Tulis nama kholifah">
+      <button type="button" class="btn btn-gold btn-block" id="btnSaveUpgrade" style="margin-top:14px;">Simpan Perubahan Status</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL ADMIN: TAMBAH / EDIT ANGGOTA MANUAL ===== -->
+  <div class="modal-bg" id="memberEditModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);font-size:16px;" id="memberEditTitle">Tambah / Edit Anggota</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseMemberEdit">✕</button>
+      </div>
+      <input type="hidden" id="emId">
+      <label class="fld" for="emName">Nama / Nama Kholifah / Syarifah *</label>
+      <input type="text" id="emName">
+      <label class="fld" for="emPhone">Nomor HP (untuk auto-login)</label>
+      <input type="tel" id="emPhone" inputmode="tel">
+      <label class="fld" for="emPhoto">Ganti Foto dari Galeri (opsional)</label>
+      <input type="file" id="emPhoto" accept="image/*" style="padding:6px 0;">
+      <img id="emPhotoPreview" class="photo-preview-box" style="display:none;" alt="Pratinjau Foto">
+      <div class="grid-2">
+        <div>
+          <label class="fld" for="emDesa">Desa / Kelurahan</label>
+          <input type="text" id="emDesa">
+        </div>
+        <div>
+          <label class="fld" for="emKec">Kecamatan</label>
+          <input type="text" id="emKec">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="fld" for="emKab">Kabupaten / Kota</label>
+          <input type="text" id="emKab">
+        </div>
+        <div>
+          <label class="fld" for="emProv">Provinsi</label>
+          <input type="text" id="emProv">
+        </div>
+      </div>
+      <label class="fld" for="emStatus">Status</label>
+      <select id="emStatus" class="select-fld">
+        <option value="jamaah">Jamaah</option>
+        <option value="kholifah">Kholifah / Syeckh Muda</option>
+        <option value="syarifah">Syarifah</option>
+      </select>
+      <div class="grid-2">
+        <div>
+          <label class="fld" for="emNoKholifah">Nomor Kholifah</label>
+          <input type="text" id="emNoKholifah" inputmode="numeric">
+        </div>
+        <div>
+          <label class="fld" for="emTahunSM">Tahun Syeckh Muda / Syarifah</label>
+          <input type="number" id="emTahunSM" inputmode="numeric">
+        </div>
+      </div>
+      <label class="fld" for="emKaji">Kaji</label>
+      <input type="text" id="emKaji" placeholder="Contoh: Ismu Dzat (Dzikir 5000x)">
+      <label class="fld" for="emUpgradeDate">Tanggal Pengangkatan / Bai'at</label>
+      <input type="text" id="emUpgradeDate" placeholder="Contoh: 1 Januari 2027">
+      <label class="fld" for="emUpgradeLoc">Lokasi Pengangkatan</label>
+      <input type="text" id="emUpgradeLoc">
+      <label class="fld" for="emByKholifah">Kholifah Pembai'at / Pengangkat</label>
+      <input type="text" id="emByKholifah">
+      <button type="button" class="btn btn-navy btn-block" id="btnSaveMemberEdit" style="margin-top:14px;">Simpan Data Anggota</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL PANDUAN INSTALL APK (SEMUA PERANGKAT) ===== -->
+  <div class="modal-bg" id="installModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);font-size:16px;">📲 Panduan Install APK TNAJ</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseInstallModal">✕</button>
+      </div>
+      <div style="font-size:12.5px;line-height:1.55;color:#1e293b;">
+        <p style="margin:0 0 8px;"><b>1. HP Android (Chrome / Edge):</b><br>Ketuk tombol <b>Install APK TNAJ Sekarang</b>, atau ketuk menu titik tiga (<b>⋮</b>) kanan atas browser → pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.</p>
+        <p style="margin:0 0 8px;"><b>2. iPhone / iPad (Safari):</b><br>Ketuk ikon <b>Bagikan (Share)</b> di bawah layar → gulir dan pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b> → ketuk <b>Tambah</b>.</p>
+        <p style="margin:0 0 10px;"><b>3. Laptop / Komputer:</b><br>Klik ikon komputer/panah install di pojok kanan kolom alamat browser (Chrome/Edge), lalu klik <b>Install</b>.</p>
+        <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:9px;font-size:12px;color:#78350f;">
+          💡 Setelah terinstall sebagai APK di layar utama HP, data Anda tersimpan aman. Bila suatu saat logout, cukup masuk kembali memakai <b>Nomor HP</b> yang sudah terdaftar.
+        </div>
+      </div>
+      <button type="button" class="btn btn-gold btn-block" id="btnModalInstallNow" style="margin-top:12px;">Install APK TNAJ Sekarang</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -776,6 +1301,8 @@ const DEFAULT_ORG = [
 
 const PAGE_TITLES = {
   home: "Beranda Kegiatan",
+  jamaah: "Data Jamaah & Kholifah",
+  profil: "Profil Saya & Status",
   pengurus: "Susunan Kepengurusan",
   katalog: "Produk & Layanan Digital",
   ppob: "Transaksi Harian (PPOB)",
@@ -920,7 +1447,9 @@ function goToPage(page) {
   closeDrawer();
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (page === "pengurus") renderOrg();
-  if (page === "home") renderFeed();
+  if (page === "home") { renderFeed(); syncInstallBanner(); }
+  if (page === "jamaah") renderMembers();
+  if (page === "profil") renderMyProfile();
 }
 
 document.querySelectorAll(".nav-item").forEach(btn => {
@@ -961,6 +1490,8 @@ function syncAdminUI() {
   }
   renderOrg();
   renderFeed();
+  if (typeof renderMembers === "function") renderMembers();
+  if (typeof syncMemberGate === "function") syncMemberGate();
 }
 
 document.getElementById("btnAdminLogin").onclick = () => {
@@ -1385,6 +1916,750 @@ if (tnajDb) {
     }
   }, err => console.warn("Settings sync:", err));
 }
+
+// =========================================================================
+// SISTEM ANGGOTA, KHOLIFAH, SYARIFAH, BAI'AT BARU & AUTO-LOGIN NO HP
+// =========================================================================
+const MEM_KEYS = {
+  members: "tnaj_members_v1",
+  activePhone: "tnaj_active_phone_v1",
+  activeId: "tnaj_active_member_id_v1"
+};
+
+let cloudMembers = [];
+let memberFilter = "all";
+let currentMember = null;
+let deferredInstallPrompt = null;
+let _gateAdminBypass = false;
+
+function normalizePhone(p) {
+  let d = String(p || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d.startsWith("0")) d = "62" + d.slice(1);
+  else if (d.startsWith("8")) d = "62" + d;
+  return d;
+}
+
+function getAllMembers() {
+  const local = getJSON(MEM_KEYS.members, []);
+  const map = new Map();
+  local.forEach(m => { if (m && m.id) map.set(m.id, m); });
+  cloudMembers.forEach(m => { if (m && m.id) map.set(m.id, m); });
+  return Array.from(map.values());
+}
+
+function parseNum(v) {
+  const n = parseInt(String(v || "").replace(/\D/g, ""), 10);
+  return Number.isFinite(n) ? n : 9999999;
+}
+
+function sortMembersNational(list) {
+  return list.slice().sort((a, b) => {
+    const rank = m => m.status === "kholifah" ? 1 : (m.status === "syarifah" ? 2 : 3);
+    const ra = rank(a), rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    if (ra === 1) {
+      const na = parseNum(a.noKholifah), nb = parseNum(b.noKholifah);
+      if (na !== nb) return na - nb;
+    } else if (ra === 2) {
+      const ya = parseNum(a.tahunSM), yb = parseNum(b.tahunSM);
+      if (ya !== yb) return ya - yb;
+    } else {
+      const da = String(a.baiatDateTime || a.createdAt || "");
+      const db = String(b.baiatDateTime || b.createdAt || "");
+      if (da !== db) return db.localeCompare(da);
+    }
+    return String(a.name || "").localeCompare(String(b.name || ""), "id");
+  });
+}
+
+function resolveCurrentMember() {
+  const all = getAllMembers();
+  const activeId = localStorage.getItem(MEM_KEYS.activeId) || "";
+  const activePhone = normalizePhone(localStorage.getItem(MEM_KEYS.activePhone) || "");
+  let found = null;
+  if (activeId) found = all.find(m => m.id === activeId);
+  if (!found && activePhone) found = all.find(m => normalizePhone(m.phone) === activePhone);
+  currentMember = found || null;
+  return currentMember;
+}
+
+function saveMemberRecord(mem) {
+  const local = getJSON(MEM_KEYS.members, []);
+  const idx = local.findIndex(x => x.id === mem.id);
+  if (idx >= 0) local[idx] = mem; else local.push(mem);
+  setJSON(MEM_KEYS.members, local);
+  if (tnajDb) {
+    return tnajDb.collection("tnaj_members").doc(mem.id).set(mem, { merge: true });
+  }
+  return Promise.resolve();
+}
+
+function deleteMemberRecord(id) {
+  const local = getJSON(MEM_KEYS.members, []).filter(x => x.id !== id);
+  setJSON(MEM_KEYS.members, local);
+  if (tnajDb) {
+    return tnajDb.collection("tnaj_members").doc(id).delete();
+  }
+  return Promise.resolve();
+}
+
+function compressImageToDataUrl(file, maxSize = 420, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else { w = Math.round(w * maxSize / h); h = maxSize; }
+        }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function processMemberPhoto(file) {
+  if (!file) return "";
+  const settings = getSettings();
+  if (settings.cloudName && settings.uploadPreset) {
+    try {
+      const res = await uploadToCloudinary(file, settings);
+      if (res && res.secure_url) return res.secure_url;
+    } catch (e) {
+      console.warn("Cloudinary photo fallback to compressed:", e);
+    }
+  }
+  return await compressImageToDataUrl(file, 420, 0.72);
+}
+
+function formatDateTimeIndo(val) {
+  if (!val) return "";
+  try {
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return String(val);
+    const hari = d.toLocaleDateString("id-ID", { weekday: "long" });
+    const tgl = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    const jam = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).replace(":", ".");
+    return `${hari}, ${tgl} • ${jam} WIB`;
+  } catch (e) {
+    return String(val);
+  }
+}
+
+function formatAddress(m) {
+  return [
+    m.desa ? "Desa " + m.desa : "",
+    m.kecamatan ? "Kec. " + m.kecamatan : "",
+    m.kabupaten || "",
+    m.provinsi || ""
+  ].filter(Boolean).join(", ");
+}
+
+function isRunningStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function syncInstallBanner() {
+  const banner = document.getElementById("installBannerHome");
+  if (!banner) return;
+  const shouldShow = !isRunningStandalone();
+  banner.classList.toggle("show", shouldShow);
+  const txt = document.getElementById("installBannerText");
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (txt) {
+    txt.textContent = isIOS
+      ? "Pengguna iPhone/iPad: ketuk ikon Bagikan (Share) di Safari lalu pilih Tambah ke Layar Utama agar APK TNAJ terpasang."
+      : "Agar akses cepat dan login otomatis berdasarkan No HP berjalan lancar di gadget Anda, silakan install APK TNAJ sekarang.";
+  }
+}
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  syncInstallBanner();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  syncInstallBanner();
+  showToast("APK TNAJ berhasil terinstall!");
+});
+
+async function triggerInstallAPK() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (e) {}
+    deferredInstallPrompt = null;
+    syncInstallBanner();
+  } else {
+    document.getElementById("installModal").classList.add("open");
+  }
+}
+
+document.getElementById("btnTriggerInstall").onclick = triggerInstallAPK;
+document.getElementById("btnModalInstallNow").onclick = () => {
+  document.getElementById("installModal").classList.remove("open");
+  triggerInstallAPK();
+};
+document.getElementById("btnInstallHelp").onclick = () => document.getElementById("installModal").classList.add("open");
+document.getElementById("btnCloseInstallModal").onclick = () => document.getElementById("installModal").classList.remove("open");
+
+function syncMemberGate() {
+  resolveCurrentMember();
+  const hasAnyAdmin = isAdmin || isSuperAdmin;
+  const gate = document.getElementById("memberGateOverlay");
+  const shouldBlock = !currentMember && !hasAnyAdmin && !_gateAdminBypass;
+  gate.classList.toggle("open", shouldBlock);
+  syncInstallBanner();
+  renderMyProfile();
+}
+
+// Gate tabs
+document.querySelectorAll(".gate-tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".gate-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    const isReg = tab.dataset.gtab === "register";
+    document.getElementById("gateTabRegister").style.display = isReg ? "block" : "none";
+    document.getElementById("gateTabLogin").style.display = isReg ? "none" : "block";
+  };
+});
+
+document.getElementById("btnGateAdminShortcut").onclick = () => {
+  _gateAdminBypass = true;
+  document.getElementById("memberGateOverlay").classList.remove("open");
+  goToPage("admin");
+};
+
+// Toggle kaji field in registration form
+document.getElementById("regStatus").onchange = () => {
+  const st = document.getElementById("regStatus").value;
+  document.getElementById("regKajiWrap").style.display = st === "jamaah" ? "block" : "none";
+};
+document.getElementById("regNoKholifah").oninput = () => {
+  if (document.getElementById("regNoKholifah").value.trim()) {
+    document.getElementById("regStatus").value = "kholifah";
+    document.getElementById("regKajiWrap").style.display = "none";
+  }
+};
+document.getElementById("regPhoto").onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const prev = document.getElementById("regPhotoPreview");
+  prev.src = URL.createObjectURL(f);
+  prev.style.display = "block";
+};
+
+// Submit Registration (Anggota Terdaftar)
+document.getElementById("btnSubmitRegister").onclick = async () => {
+  const name = document.getElementById("regName").value.trim();
+  const rawPhone = document.getElementById("regPhone").value.trim();
+  const phoneNorm = normalizePhone(rawPhone);
+  const desa = document.getElementById("regDesa").value.trim();
+  const kec = document.getElementById("regKec").value.trim();
+  const kab = document.getElementById("regKab").value.trim();
+  const prov = document.getElementById("regProv").value.trim();
+  let status = document.getElementById("regStatus").value;
+  const noKholifah = document.getElementById("regNoKholifah").value.trim();
+  const tahunSM = document.getElementById("regTahunSM").value.trim();
+  const kaji = document.getElementById("regKaji").value.trim();
+  const photoFile = document.getElementById("regPhoto").files && document.getElementById("regPhoto").files[0];
+  const msgEl = document.getElementById("regStatusMsg");
+
+  if (!name || !phoneNorm || !desa || !kec || !kab || !prov) {
+    msgEl.textContent = "Mohon lengkapi Nama, No HP, dan seluruh kolom alamat (Desa, Kec, Kab, Provinsi).";
+    return;
+  }
+  if (!photoFile) {
+    msgEl.textContent = "Mohon upload foto diri Anda dari galeri.";
+    return;
+  }
+  if (noKholifah && status === "jamaah") status = "kholifah";
+  if (status === "jamaah" && !kaji) {
+    msgEl.textContent = "Jika belum Kholifah/Syarifah, mohon isi nama kajinya.";
+    return;
+  }
+
+  const btn = document.getElementById("btnSubmitRegister");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan data & mengupload foto...";
+  msgEl.textContent = "";
+
+  try {
+    const photoUrl = await processMemberPhoto(photoFile);
+    const id = "m_" + phoneNorm;
+    const mem = {
+      id,
+      name,
+      phone: phoneNorm,
+      phoneDisplay: rawPhone,
+      photoUrl,
+      desa,
+      kecamatan: kec,
+      kabupaten: kab,
+      provinsi: prov,
+      status,
+      noKholifah: status === "kholifah" ? noKholifah : "",
+      tahunSM: (status === "kholifah" || status === "syarifah") ? tahunSM : "",
+      kaji: status === "jamaah" ? kaji : "",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    await saveMemberRecord(mem);
+    localStorage.setItem(MEM_KEYS.activeId, id);
+    localStorage.setItem(MEM_KEYS.activePhone, phoneNorm);
+    currentMember = mem;
+    _gateAdminBypass = false;
+    syncMemberGate();
+    renderMembers();
+    goToPage("home");
+    showToast("Alhamdulillah, data tersimpan! Silakan install APK TNAJ.");
+    setTimeout(() => {
+      if (!isRunningStandalone()) document.getElementById("installModal").classList.add("open");
+    }, 600);
+  } catch (err) {
+    console.error(err);
+    msgEl.textContent = "Gagal menyimpan data. Periksa koneksi internet Anda dan coba lagi.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Simpan & Masuk Beranda";
+  }
+};
+
+// Auto-Login by Phone Number
+document.getElementById("btnMemberPhoneLogin").onclick = async () => {
+  const raw = document.getElementById("loginPhoneInput").value.trim();
+  const norm = normalizePhone(raw);
+  const msgEl = document.getElementById("loginStatusMsg");
+  if (!norm) { msgEl.textContent = "Masukkan Nomor HP yang sudah terdaftar."; return; }
+  msgEl.textContent = "Mencari data anggota...";
+
+  let found = getAllMembers().find(m => normalizePhone(m.phone) === norm);
+  if (!found && tnajDb) {
+    try {
+      const doc = await tnajDb.collection("tnaj_members").doc("m_" + norm).get();
+      if (doc.exists) found = Object.assign({ id: doc.id }, doc.data());
+      if (!found) {
+        const snap = await tnajDb.collection("tnaj_members").where("phone", "==", norm).limit(1).get();
+        if (!snap.empty) found = Object.assign({ id: snap.docs[0].id }, snap.docs[0].data());
+      }
+    } catch (e) { console.warn("Phone lookup err:", e); }
+  }
+
+  if (found) {
+    localStorage.setItem(MEM_KEYS.activeId, found.id);
+    localStorage.setItem(MEM_KEYS.activePhone, norm);
+    currentMember = found;
+    _gateAdminBypass = false;
+    msgEl.textContent = "";
+    syncMemberGate();
+    renderMembers();
+    goToPage("home");
+    showToast("Selamat datang kembali, " + found.name);
+  } else {
+    msgEl.textContent = "Nomor HP belum terdaftar. Silakan pilih tab Daftar Anggota Terdaftar atau hubungi Admin / Kholifah Anda.";
+  }
+};
+
+// Render Data Jamaah & Kholifah (Nasional)
+function renderMembers() {
+  const all = sortMembersNational(getAllMembers());
+  const kCount = all.filter(m => m.status === "kholifah").length;
+  const sCount = all.filter(m => m.status === "syarifah").length;
+  const jCount = all.filter(m => m.status === "jamaah").length;
+  const elK = document.getElementById("cntKholifah");
+  if (elK) elK.textContent = kCount;
+  const elS = document.getElementById("cntSyarifah");
+  if (elS) elS.textContent = sCount;
+  const elJ = document.getElementById("cntJamaah");
+  if (elJ) elJ.textContent = jCount;
+
+  const canBaiat = isAdmin || isSuperAdmin || (currentMember && currentMember.status === "kholifah");
+  const actionBar = document.getElementById("jamaahActionBar");
+  if (actionBar) actionBar.style.display = canBaiat ? "flex" : "none";
+  const manualBtn = document.getElementById("btnOpenManualMember");
+  if (manualBtn) manualBtn.style.display = (isAdmin || isSuperAdmin) ? "block" : "none";
+
+  // Populate province filter options
+  const provSel = document.getElementById("memberProvFilter");
+  if (provSel) {
+    const curProv = provSel.value;
+    const provs = Array.from(new Set(all.map(m => String(m.provinsi || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "id"));
+    provSel.innerHTML = `<option value="">Semua Provinsi (Nasional)</option>` + provs.map(p => `<option value="${esc(p)}"${p === curProv ? " selected" : ""}>${esc(p)}</option>`).join("");
+  }
+
+  const q = (document.getElementById("memberSearch")?.value || "").trim().toLowerCase();
+  const pf = provSel ? provSel.value : "";
+
+  const filtered = all.filter(m => {
+    if (memberFilter !== "all" && m.status !== memberFilter) return false;
+    if (pf && String(m.provinsi || "").trim() !== pf) return false;
+    if (q) {
+      const hay = [m.name, m.noKholifah, m.tahunSM, m.kaji, m.desa, m.kecamatan, m.kabupaten, m.provinsi, m.byKholifah].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const wrap = document.getElementById("memberList");
+  if (!wrap) return;
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="card empty-state">Belum ada data anggota sesuai filter ini.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = filtered.map(m => {
+    const initial = (String(m.name || "A").trim()[0] || "A").toUpperCase();
+    const avatarHtml = m.photoUrl
+      ? `<img src="${esc(m.photoUrl)}" class="member-avatar" style="cursor:pointer;" onclick="openLightbox('${esc(m.photoUrl)}')" alt="${esc(m.name)}">`
+      : `<div class="member-avatar">${esc(initial)}</div>`;
+    const badgeCls = m.status === "kholifah" ? "badge-kholifah" : (m.status === "syarifah" ? "badge-syarifah" : "badge-jamaah");
+    const badgeTxt = m.status === "kholifah"
+      ? `Kholifah${m.noKholifah ? " #" + m.noKholifah : ""}`
+      : (m.status === "syarifah" ? `Syarifah${m.tahunSM ? " (" + m.tahunSM + ")" : ""}` : "Jamaah");
+
+    const lines = [];
+    if (m.tahunSM && m.status === "kholifah") lines.push(`Tahun Syeckh Muda: <b>${esc(m.tahunSM)}</b>`);
+    if (m.kaji) lines.push(`Kaji: <b>${esc(m.kaji)}</b>`);
+    const addr = formatAddress(m);
+    if (addr) lines.push(`📍 ${esc(addr)}`);
+    if (m.baiatDateTime) lines.push(`🕰️ Bai'at: ${esc(formatDateTimeIndo(m.baiatDateTime))}`);
+    if (m.upgradeDate) lines.push(`📅 Diangkat: ${esc(m.upgradeDate)}${m.upgradeLokasi ? " • " + esc(m.upgradeLokasi) : ""}`);
+    if (m.byKholifah) lines.push(`👤 Oleh Kholifah: ${esc(m.byKholifah)}`);
+
+    const canEdit = isAdmin || isSuperAdmin;
+    const actionsHtml = canEdit ? `
+      <div class="member-actions">
+        <button type="button" class="btn-sm btn-edit-sm" onclick="openEditMemberModal('${esc(m.id)}')">Edit Data</button>
+        <button type="button" class="btn-sm btn-danger-sm" onclick="confirmDeleteMember('${esc(m.id)}')">Hapus</button>
+      </div>` : "";
+
+    return `
+      <div class="member-card is-${esc(m.status || "jamaah")}">
+        ${avatarHtml}
+        <div class="member-info">
+          <div class="member-name">${esc(m.name || "Tanpa Nama")}</div>
+          <span class="member-badge ${badgeCls}">${esc(badgeTxt)}</span>
+          <div class="member-meta">${lines.join("<br>")}</div>
+          ${actionsHtml}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+document.querySelectorAll("#memberFilterRow .filter-pill").forEach(pill => {
+  pill.onclick = () => {
+    document.querySelectorAll("#memberFilterRow .filter-pill").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    memberFilter = pill.dataset.mfilter;
+    renderMembers();
+  };
+});
+document.getElementById("memberSearch").oninput = renderMembers;
+document.getElementById("memberProvFilter").onchange = renderMembers;
+
+// Render Profil Saya
+function renderMyProfile() {
+  const card = document.getElementById("myProfileCard");
+  if (!card) return;
+  if (!currentMember) {
+    card.innerHTML = `<h2 class="section-title">Profil Anggota</h2><p class="muted">Anda belum masuk sebagai anggota terdaftar.</p><button type="button" class="btn btn-gold btn-block" onclick="_gateAdminBypass=false;syncMemberGate();">Daftar / Masuk dengan No HP</button>`;
+    return;
+  }
+  const m = currentMember;
+  const badgeTxt = m.status === "kholifah"
+    ? `Kholifah${m.noKholifah ? " #" + m.noKholifah : ""}`
+    : (m.status === "syarifah" ? `Syarifah${m.tahunSM ? " (" + m.tahunSM + ")" : ""}` : "Jamaah");
+
+  const avatar = m.photoUrl
+    ? `<img src="${esc(m.photoUrl)}" class="member-avatar" style="width:74px;height:74px;cursor:pointer;" onclick="openLightbox('${esc(m.photoUrl)}')" alt="${esc(m.name)}">`
+    : `<div class="member-avatar" style="width:74px;height:74px;font-size:26px;">${esc((m.name || "A")[0].toUpperCase())}</div>`;
+
+  const upgradeBtn = m.status === "jamaah"
+    ? `<button type="button" class="btn btn-gold btn-block" style="margin-top:10px;" onclick="openUpgradeModal('${esc(m.id)}')">⬆️ Update Status: Naik Kholifah / Syarifah</button>`
+    : "";
+
+  const baiatBtn = m.status === "kholifah"
+    ? `<button type="button" class="btn btn-navy btn-block" style="margin-top:8px;" onclick="openBaiatModal()">➕ Daftarkan Jamaah Bai'at Baru</button>`
+    : "";
+
+  card.innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center;">
+      ${avatar}
+      <div>
+        <div class="member-name" style="font-size:16px;">${esc(m.name)}</div>
+        <span class="member-badge ${m.status === "kholifah" ? "badge-kholifah" : (m.status === "syarifah" ? "badge-syarifah" : "badge-jamaah")}">${esc(badgeTxt)}</span>
+        <div class="muted" style="font-size:12px;margin-top:4px;">📱 ${esc(m.phoneDisplay || m.phone || "-")}</div>
+      </div>
+    </div>
+    <div class="member-meta" style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:12.5px;">
+      <b>Alamat:</b> ${esc(formatAddress(m) || "-")}<br>
+      ${m.tahunSM ? `<b>Tahun Syeckh Muda / Syarifah:</b> ${esc(m.tahunSM)}<br>` : ""}
+      ${m.kaji ? `<b>Kaji:</b> ${esc(m.kaji)}<br>` : ""}
+      ${m.baiatDateTime ? `<b>Tanggal Bai'at:</b> ${esc(formatDateTimeIndo(m.baiatDateTime))}<br>` : ""}
+      ${m.upgradeDate ? `<b>Tanggal Pengangkatan:</b> ${esc(m.upgradeDate)}<br>` : ""}
+      ${m.upgradeLokasi ? `<b>Lokasi Pengangkatan:</b> ${esc(m.upgradeLokasi)}<br>` : ""}
+      ${m.byKholifah ? `<b>Kholifah Pembai'at / Pengangkat:</b> ${esc(m.byKholifah)}<br>` : ""}
+    </div>
+    ${upgradeBtn}
+    ${baiatBtn}
+    <button type="button" class="btn btn-navy btn-block" style="margin-top:8px;" onclick="openEditMemberModal('${esc(m.id)}')">✏️ Edit Data / Foto Profil</button>
+    <button type="button" class="btn" style="margin-top:8px;width:100%;background:#fee2e2;color:#b91c1c;font-weight:800;" onclick="logoutMember()">🚪 Keluar (Logout)</button>
+  `;
+}
+
+function logoutMember() {
+  localStorage.removeItem(MEM_KEYS.activeId);
+  localStorage.removeItem(MEM_KEYS.activePhone);
+  currentMember = null;
+  _gateAdminBypass = false;
+  syncMemberGate();
+  showToast("Anda telah keluar. Masuk kembali cukup dengan No HP.");
+}
+
+// Modal Bai'at Baru
+function openBaiatModal() {
+  document.getElementById("bName").value = "";
+  document.getElementById("bPhone").value = "";
+  document.getElementById("bPhoto").value = "";
+  document.getElementById("bPhotoPreview").style.display = "none";
+  document.getElementById("bDesa").value = "";
+  document.getElementById("bKec").value = "";
+  document.getElementById("bKab").value = "";
+  document.getElementById("bProv").value = "";
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const dtStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  document.getElementById("bDateTime").value = dtStr;
+  document.getElementById("bDayLabel").textContent = formatDateTimeIndo(dtStr);
+  document.getElementById("bByKholifah").value = (currentMember && currentMember.status === "kholifah") ? currentMember.name : "";
+  document.getElementById("baiatModal").classList.add("open");
+}
+
+document.getElementById("btnOpenBaiatModal").onclick = openBaiatModal;
+document.getElementById("btnCloseBaiatModal").onclick = () => document.getElementById("baiatModal").classList.remove("open");
+document.getElementById("bDateTime").onchange = () => {
+  document.getElementById("bDayLabel").textContent = formatDateTimeIndo(document.getElementById("bDateTime").value);
+};
+document.getElementById("bPhoto").onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const p = document.getElementById("bPhotoPreview");
+  p.src = URL.createObjectURL(f);
+  p.style.display = "block";
+};
+
+document.getElementById("btnSaveBaiat").onclick = async () => {
+  const name = document.getElementById("bName").value.trim();
+  const rawPhone = document.getElementById("bPhone").value.trim();
+  const phoneNorm = normalizePhone(rawPhone);
+  const desa = document.getElementById("bDesa").value.trim();
+  const kec = document.getElementById("bKec").value.trim();
+  const kab = document.getElementById("bKab").value.trim();
+  const prov = document.getElementById("bProv").value.trim();
+  const dt = document.getElementById("bDateTime").value;
+  const byK = document.getElementById("bByKholifah").value.trim();
+  const photoFile = document.getElementById("bPhoto").files && document.getElementById("bPhoto").files[0];
+
+  if (!name || !phoneNorm || !desa || !kec || !kab || !prov || !dt || !byK) {
+    showToast("Mohon lengkapi semua data wajib bai'at");
+    return;
+  }
+  const btn = document.getElementById("btnSaveBaiat");
+  btn.disabled = true; btn.textContent = "Menyimpan...";
+  try {
+    const photoUrl = photoFile ? await processMemberPhoto(photoFile) : "";
+    const id = "m_" + phoneNorm;
+    const mem = {
+      id,
+      name,
+      phone: phoneNorm,
+      phoneDisplay: rawPhone,
+      photoUrl,
+      desa,
+      kecamatan: kec,
+      kabupaten: kab,
+      provinsi: prov,
+      status: "jamaah",
+      noKholifah: "",
+      tahunSM: "",
+      kaji: "Ismu Dzat (Dzikir 5000x)",
+      baiatDateTime: dt,
+      byKholifah: byK,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    await saveMemberRecord(mem);
+    document.getElementById("baiatModal").classList.remove("open");
+    renderMembers();
+    showToast("Jamaah bai'at baru berhasil didaftarkan!");
+  } catch (e) {
+    console.error(e);
+    showToast("Gagal menyimpan data bai'at");
+  } finally {
+    btn.disabled = false; btn.textContent = "Simpan Jamaah Bai'at Baru";
+  }
+};
+
+// Modal Naik Kholifah / Syarifah
+function openUpgradeModal(id) {
+  document.getElementById("upMemId").value = id;
+  document.getElementById("upMemStatus").value = "kholifah";
+  document.getElementById("upNoKholifah").value = "";
+  document.getElementById("upTahunSM").value = new Date().getFullYear();
+  document.getElementById("upDate").value = "";
+  document.getElementById("upLokasi").value = "";
+  document.getElementById("upByKholifah").value = "";
+  document.getElementById("upgradeModal").classList.add("open");
+}
+document.getElementById("btnCloseUpgradeModal").onclick = () => document.getElementById("upgradeModal").classList.remove("open");
+document.getElementById("btnSaveUpgrade").onclick = async () => {
+  const id = document.getElementById("upMemId").value;
+  const st = document.getElementById("upMemStatus").value;
+  const noK = document.getElementById("upNoKholifah").value.trim();
+  const thn = document.getElementById("upTahunSM").value.trim();
+  const tgl = document.getElementById("upDate").value;
+  const lok = document.getElementById("upLokasi").value.trim();
+  const byK = document.getElementById("upByKholifah").value.trim();
+
+  if (st === "kholifah" && !noK) { showToast("Isi Nomor Kholifah Anda"); return; }
+  if (st === "syarifah" && !thn) { showToast("Isi Tahun menjadi Syarifah"); return; }
+  if (!tgl || !lok || !byK) { showToast("Lengkapi tanggal, lokasi, dan nama Kholifah"); return; }
+
+  const existing = getAllMembers().find(x => x.id === id);
+  if (!existing) return;
+  const updated = Object.assign({}, existing, {
+    status: st,
+    noKholifah: st === "kholifah" ? noK : "",
+    tahunSM: thn || String(new Date(tgl).getFullYear()),
+    upgradeDate: formatDate(tgl),
+    upgradeLokasi: lok,
+    byKholifah: byK,
+    updatedAt: new Date().toISOString()
+  });
+  await saveMemberRecord(updated);
+  if (currentMember && currentMember.id === id) currentMember = updated;
+  document.getElementById("upgradeModal").classList.remove("open");
+  renderMyProfile();
+  renderMembers();
+  showToast("Status berhasil diperbarui!");
+};
+
+// Modal Admin / Edit Profil Manual
+function openEditMemberModal(id) {
+  const isNew = !id;
+  document.getElementById("memberEditTitle").textContent = isNew ? "Daftarkan Anggota Manual" : "Edit Data Anggota";
+  document.getElementById("emId").value = id || "";
+  document.getElementById("emPhoto").value = "";
+  const m = isNew ? {} : (getAllMembers().find(x => x.id === id) || {});
+  document.getElementById("emName").value = m.name || "";
+  document.getElementById("emPhone").value = m.phoneDisplay || m.phone || "";
+  const prev = document.getElementById("emPhotoPreview");
+  if (m.photoUrl) { prev.src = m.photoUrl; prev.style.display = "block"; } else { prev.style.display = "none"; }
+  document.getElementById("emDesa").value = m.desa || "";
+  document.getElementById("emKec").value = m.kecamatan || "";
+  document.getElementById("emKab").value = m.kabupaten || "";
+  document.getElementById("emProv").value = m.provinsi || "";
+  document.getElementById("emStatus").value = m.status || "jamaah";
+  document.getElementById("emNoKholifah").value = m.noKholifah || "";
+  document.getElementById("emTahunSM").value = m.tahunSM || "";
+  document.getElementById("emKaji").value = m.kaji || "";
+  document.getElementById("emUpgradeDate").value = m.upgradeDate || "";
+  document.getElementById("emUpgradeLoc").value = m.upgradeLokasi || "";
+  document.getElementById("emByKholifah").value = m.byKholifah || "";
+  document.getElementById("memberEditModal").classList.add("open");
+}
+document.getElementById("btnOpenManualMember").onclick = () => openEditMemberModal("");
+document.getElementById("btnCloseMemberEdit").onclick = () => document.getElementById("memberEditModal").classList.remove("open");
+document.getElementById("emPhoto").onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const p = document.getElementById("emPhotoPreview");
+  p.src = URL.createObjectURL(f);
+  p.style.display = "block";
+};
+document.getElementById("btnSaveMemberEdit").onclick = async () => {
+  const oldId = document.getElementById("emId").value;
+  const name = document.getElementById("emName").value.trim();
+  const rawPhone = document.getElementById("emPhone").value.trim();
+  const phoneNorm = normalizePhone(rawPhone);
+  if (!name) { showToast("Nama wajib diisi"); return; }
+
+  const existing = oldId ? (getAllMembers().find(x => x.id === oldId) || {}) : {};
+  const photoFile = document.getElementById("emPhoto").files && document.getElementById("emPhoto").files[0];
+  const btn = document.getElementById("btnSaveMemberEdit");
+  btn.disabled = true; btn.textContent = "Menyimpan...";
+  try {
+    const photoUrl = photoFile ? await processMemberPhoto(photoFile) : (existing.photoUrl || "");
+    const status = document.getElementById("emStatus").value;
+    const id = oldId || (phoneNorm ? ("m_" + phoneNorm) : ("m_" + Date.now()));
+    const updated = Object.assign({}, existing, {
+      id,
+      name,
+      phone: phoneNorm || existing.phone || "",
+      phoneDisplay: rawPhone || existing.phoneDisplay || "",
+      photoUrl,
+      desa: document.getElementById("emDesa").value.trim(),
+      kecamatan: document.getElementById("emKec").value.trim(),
+      kabupaten: document.getElementById("emKab").value.trim(),
+      provinsi: document.getElementById("emProv").value.trim(),
+      status,
+      noKholifah: status === "kholifah" ? document.getElementById("emNoKholifah").value.trim() : "",
+      tahunSM: document.getElementById("emTahunSM").value.trim(),
+      kaji: document.getElementById("emKaji").value.trim(),
+      upgradeDate: document.getElementById("emUpgradeDate").value.trim(),
+      upgradeLokasi: document.getElementById("emUpgradeLoc").value.trim(),
+      byKholifah: document.getElementById("emByKholifah").value.trim(),
+      createdAt: existing.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+    await saveMemberRecord(updated);
+    if (currentMember && currentMember.id === id) {
+      currentMember = updated;
+      if (phoneNorm) localStorage.setItem(MEM_KEYS.activePhone, phoneNorm);
+    }
+    document.getElementById("memberEditModal").classList.remove("open");
+    renderMyProfile();
+    renderMembers();
+    showToast("Data anggota tersimpan");
+  } catch (e) {
+    console.error(e);
+    showToast("Gagal menyimpan perubahan");
+  } finally {
+    btn.disabled = false; btn.textContent = "Simpan Data Anggota";
+  }
+};
+
+async function confirmDeleteMember(id) {
+  if (!isAdmin && !isSuperAdmin) return;
+  if (!confirm("Hapus data anggota ini secara permanen?")) return;
+  await deleteMemberRecord(id);
+  renderMembers();
+  showToast("Data anggota dihapus");
+}
+
+// Firestore Real-time Sync untuk tnaj_members
+if (tnajDb) {
+  tnajDb.collection("tnaj_members").onSnapshot(snap => {
+    cloudMembers = snap.docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+    resolveCurrentMember();
+    syncMemberGate();
+    renderMembers();
+  }, err => console.warn("Members sync:", err));
+}
+syncMemberGate();
+renderMembers();
+
 </script>
 </body>
 </html>
