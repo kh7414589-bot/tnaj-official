@@ -796,8 +796,15 @@
         </p>
       </div>
 
-      <div id="orgAdminBar" style="display:none;margin-bottom:12px;">
-        <button type="button" class="btn btn-navy btn-block" id="btnOpenAddOrg">➕ Tambah Pengurus Baru</button>
+      <div class="filter-row" id="orgFilterRow" style="margin-bottom:10px;">
+        <button type="button" class="filter-pill active" data-ofilter="all">Semua</button>
+        <button type="button" class="filter-pill" data-ofilter="pusat">Pengurus Pusat</button>
+        <button type="button" class="filter-pill" data-ofilter="daerah">Pengurus Daerah</button>
+      </div>
+
+      <div id="orgAdminBar" style="display:none;margin-bottom:12px;gap:8px;flex-direction:column;">
+        <button type="button" class="btn btn-gold btn-block" id="btnOpenAddOrgPusat" style="display:none;">➕ Daftarkan Pengurus Pusat (Khusus Super Admin)</button>
+        <button type="button" class="btn btn-navy btn-block" id="btnOpenAddOrgDaerah" style="display:none;">➕ Daftarkan Pengurus Daerah (Admin Pusat)</button>
       </div>
 
       <div id="orgList"></div>
@@ -892,10 +899,14 @@
     <section class="page" id="page-admin">
       <div class="card" id="adminLoginCard">
         <h2 class="section-title">🔐 Login Panel Admin</h2>
-        <p class="muted">Masukkan PIN Admin untuk mengelola kepengurusan, menghapus kiriman kegiatan, dan mengatur sinkronisasi cloud.</p>
-        <label class="fld" for="adminPinInput">PIN Admin</label>
-        <input type="password" id="adminPinInput" inputmode="numeric" placeholder="Masukkan PIN Admin (default: 123456)">
-        <button type="button" class="btn btn-navy btn-block" id="btnAdminLogin" style="margin-top:12px;">Masuk Admin</button>
+        <p class="muted">Pilih akun <b>Pengurus Pusat / Daerah</b> (kode akses standar: <b>1234</b>) atau masuk dengan PIN Admin Harian.</p>
+        <label class="fld" for="adminAccountSelect">Masuk Sebagai</label>
+        <select id="adminAccountSelect" class="select-fld">
+          <option value="__harian__">Admin Harian (PIN Umum)</option>
+        </select>
+        <label class="fld" for="adminPinInput">Kode Akses / PIN</label>
+        <input type="password" id="adminPinInput" inputmode="numeric" placeholder="Kode akses pengurus (default: 1234) atau PIN Admin">
+        <button type="button" class="btn btn-navy btn-block" id="btnAdminLogin" style="margin-top:12px;">Masuk Panel Pengurus / Admin</button>
       </div>
 
       <div id="maintNoticeCard" class="card" style="display:none;background:#fef2f2;border-color:#fca5a5;">
@@ -908,6 +919,14 @@
           <h2 class="section-title" id="adminRoleTitle">⚙️ Panel Admin Yayasan / Organisasi</h2>
           <p class="muted" id="adminRoleDesc" style="margin:0 0 10px;">Status Admin aktif. Anda dapat mengelola galeri kegiatan dan susunan kepengurusan.</p>
           <button type="button" class="btn btn-gold" id="btnAdminLogout">Keluar Mode Admin</button>
+        </div>
+
+        <div class="card" id="orgSelfCodeCard" style="display:none;border:2px solid #0ea5e9;">
+          <h3 class="section-title" style="font-size:14.5px;">🔑 Ubah Kode Akses Saya</h3>
+          <p class="muted" style="margin:0 0 8px;">Kode akses standar awal adalah <b>1234</b>. Segera ubah ke kode rahasia Anda sendiri.</p>
+          <label class="fld" for="selfNewAccessCode">Kode Akses Baru (minimal 4 karakter/angka)</label>
+          <input type="password" id="selfNewAccessCode" inputmode="numeric" placeholder="Masukkan kode akses baru">
+          <button type="button" class="btn btn-navy btn-block" id="btnSaveSelfCode" style="margin-top:10px;">Simpan Kode Akses Baru</button>
         </div>
 
         <div class="card" id="adminShareLinkCard">
@@ -978,12 +997,30 @@
         <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseOrgModal">✕</button>
       </div>
       <input type="hidden" id="orgEditId">
-      <label class="fld" for="orgRole">Jabatan</label>
+      <input type="hidden" id="orgTierInput" value="daerah">
+      <div id="orgTierBanner" style="background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;margin-bottom:8px;">
+        📍 Kategori: Pengurus Daerah
+      </div>
+
+      <label class="fld" for="orgPhoto">Upload Foto Pengurus dari Galeri *</label>
+      <input type="file" id="orgPhoto" accept="image/*" style="padding:6px 0;">
+      <img id="orgPhotoPreview" class="photo-preview-box" style="display:none;" alt="Pratinjau Foto Pengurus">
+
+      <label class="fld" for="orgRole">Jabatan *</label>
       <input type="text" id="orgRole" placeholder="Contoh: Ketua Umum / Pembina / Sekretaris">
-      <label class="fld" for="orgName">Nama Lengkap</label>
+      <label class="fld" for="orgName">Nama Lengkap *</label>
       <input type="text" id="orgName" placeholder="Masukkan nama pengurus">
+      <label class="fld" for="orgRegion" id="orgRegionLabel">Wilayah Daerah (Provinsi / Kabupaten) *</label>
+      <input type="text" id="orgRegion" placeholder="Contoh: Sumatera Utara / Simalungun">
       <label class="fld" for="orgNote">Periode / Keterangan (opsional)</label>
       <input type="text" id="orgNote" placeholder="Contoh: Masa Khidmat 2025–2030">
+
+      <div id="orgAccessCodeWrap">
+        <label class="fld" for="orgAccessCode">Kode Akses Login (Standar: 1234)</label>
+        <input type="text" id="orgAccessCode" inputmode="numeric" value="1234" placeholder="1234">
+        <p class="muted" style="margin:3px 0 0;font-size:11px;">Pengurus dapat mengubah sendiri kode akses ini setelah login.</p>
+      </div>
+
       <button type="button" class="btn btn-navy btn-block" id="btnSaveOrg" style="margin-top:14px;">Simpan Data Pengurus</button>
     </div>
   </div>
@@ -1294,6 +1331,9 @@ var memberFilter = "all";
 var currentMember = null;
 var deferredInstallPrompt = null;
 var _gateAdminBypass = false;
+var orgFilter = "all";
+var currentOrgSessionId = sessionStorage.getItem("tnaj_org_session_id_v1") || "";
+var currentOrgSessionTier = sessionStorage.getItem("tnaj_org_session_tier_v1") || "";
 let isSuperAdmin = sessionStorage.getItem("tnaj_super_session_v1") === "1";
 try {
   if (window.firebase && TNAJ_FIREBASE_CONFIG.projectId) {
@@ -1478,30 +1518,83 @@ document.querySelectorAll(".nav-item").forEach(btn => {
 });
 
 // ===== RENDER ADMIN STATE =====
+function isAdminPusat() {
+  return !isSuperAdmin && currentOrgSessionTier === "pusat";
+}
+function isOrgLoggedIn() {
+  return !!currentOrgSessionId && (currentOrgSessionTier === "pusat" || currentOrgSessionTier === "daerah");
+}
+function populateAdminAccountSelect() {
+  const sel = document.getElementById("adminAccountSelect");
+  if (!sel || typeof getOrgList !== "function") return;
+  const prev = sel.value;
+  const list = getOrgList();
+  const opts = [`<option value="__harian__">Admin Harian (PIN Umum)</option>`];
+  list.forEach(p => {
+    const tLabel = (p.tier === "pusat") ? "Pusat" : ("Daerah" + (p.region ? " - " + p.region : ""));
+    opts.push(`<option value="${esc(p.id)}"${p.id === prev ? " selected" : ""}>[${esc(tLabel)}] ${esc(p.name)} (${esc(p.role)})</option>`);
+  });
+  sel.innerHTML = opts.join("");
+}
+
 function syncAdminUI() {
   const maint = isMaintenanceOn();
-  if (maint && isAdmin && !isSuperAdmin) {
+  if (maint && (isAdmin || isOrgLoggedIn()) && !isSuperAdmin) {
     isAdmin = false;
+    currentOrgSessionId = "";
+    currentOrgSessionTier = "";
     sessionStorage.removeItem(LS_KEYS.adminActive);
+    sessionStorage.removeItem("tnaj_org_session_id_v1");
+    sessionStorage.removeItem("tnaj_org_session_tier_v1");
   }
-  const hasAnyAdmin = isAdmin || isSuperAdmin;
+  const hasAnyAdmin = isAdmin || isSuperAdmin || isOrgLoggedIn();
   const chip = document.getElementById("adminStatusChip");
   chip.classList.toggle("show", hasAnyAdmin);
-  chip.textContent = isSuperAdmin ? "Super Admin" : "Admin Aktif";
-  chip.style.background = isSuperAdmin ? "#b45309" : "rgba(5, 150, 105, 0.9)";
+  if (isSuperAdmin) {
+    chip.textContent = "Super Admin";
+    chip.style.background = "#b45309";
+  } else if (isAdminPusat()) {
+    chip.textContent = "Admin Pusat";
+    chip.style.background = "#1d4ed8";
+  } else if (currentOrgSessionTier === "daerah") {
+    chip.textContent = "Pengurus Daerah";
+    chip.style.background = "#0284c7";
+  } else {
+    chip.textContent = "Admin Aktif";
+    chip.style.background = "rgba(5, 150, 105, 0.9)";
+  }
 
   document.getElementById("maintNoticeCard").style.display = (maint && !isSuperAdmin) ? "block" : "none";
   document.getElementById("adminLoginCard").style.display = (!hasAnyAdmin && !maint) ? "block" : "none";
   document.getElementById("adminPanelContent").style.display = hasAnyAdmin ? "block" : "none";
-  document.getElementById("orgAdminBar").style.display = hasAnyAdmin ? "block" : "none";
   document.getElementById("superAdminOnlyCard").style.display = isSuperAdmin ? "block" : "none";
 
-  document.getElementById("adminRoleTitle").textContent = isSuperAdmin
-    ? "👑 Super Admin Aktif (Akses Penuh)"
-    : "⚙️ Panel Admin Yayasan / Organisasi";
-  document.getElementById("adminRoleDesc").textContent = isSuperAdmin
-    ? "Anda dapat mengelola galeri, kepengurusan, PIN Admin Harian, Cloudinary, dan mode pemeliharaan."
-    : "Status Admin Harian aktif. Anda dapat mengelola galeri kegiatan dan susunan kepengurusan.";
+  const selfCard = document.getElementById("orgSelfCodeCard");
+  if (selfCard) selfCard.style.display = isOrgLoggedIn() ? "block" : "none";
+
+  const canAddPusat = isSuperAdmin;
+  const canAddDaerah = isSuperAdmin || isAdminPusat();
+  const orgBar = document.getElementById("orgAdminBar");
+  if (orgBar) orgBar.style.display = (canAddPusat || canAddDaerah) ? "flex" : "none";
+  const bP = document.getElementById("btnOpenAddOrgPusat");
+  if (bP) bP.style.display = canAddPusat ? "block" : "none";
+  const bD = document.getElementById("btnOpenAddOrgDaerah");
+  if (bD) bD.style.display = canAddDaerah ? "block" : "none";
+
+  if (isSuperAdmin) {
+    document.getElementById("adminRoleTitle").textContent = "👑 Super Admin Aktif (Akses Penuh)";
+    document.getElementById("adminRoleDesc").textContent = "Anda dapat mendaftarkan Pengurus Pusat & Daerah, mengelola galeri, anggota, PIN, Cloudinary, dan mode pemeliharaan.";
+  } else if (isAdminPusat()) {
+    document.getElementById("adminRoleTitle").textContent = "🏛️ Admin Pusat Aktif";
+    document.getElementById("adminRoleDesc").textContent = "Anda dapat mendaftarkan Pengurus Daerah, mengelola galeri & data jamaah, serta mengubah kode akses Anda sendiri.";
+  } else if (currentOrgSessionTier === "daerah") {
+    document.getElementById("adminRoleTitle").textContent = "📍 Pengurus Daerah Aktif";
+    document.getElementById("adminRoleDesc").textContent = "Anda dapat mengelola galeri kegiatan & data jamaah/kholifah, serta mengubah kode akses Anda sendiri.";
+  } else {
+    document.getElementById("adminRoleTitle").textContent = "⚙️ Panel Admin Yayasan / Organisasi";
+    document.getElementById("adminRoleDesc").textContent = "Status Admin Harian aktif. Anda dapat mengelola galeri kegiatan dan data jamaah.";
+  }
+  populateAdminAccountSelect();
 
   if (isSuperAdmin) {
     const s = getSettings();
@@ -1517,29 +1610,73 @@ function syncAdminUI() {
 }
 
 document.getElementById("btnAdminLogin").onclick = () => {
+  const selVal = document.getElementById("adminAccountSelect").value;
   const pin = document.getElementById("adminPinInput").value.trim();
   if (isMaintenanceOn()) {
     showToast("Sedang dalam mode pemeliharaan");
     return;
   }
-  if (pin === getAdminPin()) {
+  if (!pin) { showToast("Masukkan kode akses / PIN"); return; }
+
+  if (selVal === "__harian__") {
+    if (pin === getAdminPin()) {
+      isAdmin = true;
+      currentOrgSessionId = "";
+      currentOrgSessionTier = "";
+      sessionStorage.setItem(LS_KEYS.adminActive, "1");
+      sessionStorage.removeItem("tnaj_org_session_id_v1");
+      sessionStorage.removeItem("tnaj_org_session_tier_v1");
+      document.getElementById("adminPinInput").value = "";
+      syncAdminUI();
+      showToast("Berhasil masuk Admin Harian");
+    } else {
+      showToast("PIN Admin salah");
+    }
+    return;
+  }
+
+  const p = getOrgList().find(x => x.id === selVal);
+  if (!p) { showToast("Akun pengurus tidak ditemukan"); return; }
+  const expected = String(p.accessCode || "1234").trim();
+  if (pin === expected) {
     isAdmin = true;
+    currentOrgSessionId = p.id;
+    currentOrgSessionTier = p.tier === "pusat" ? "pusat" : "daerah";
     sessionStorage.setItem(LS_KEYS.adminActive, "1");
+    sessionStorage.setItem("tnaj_org_session_id_v1", currentOrgSessionId);
+    sessionStorage.setItem("tnaj_org_session_tier_v1", currentOrgSessionTier);
     document.getElementById("adminPinInput").value = "";
     syncAdminUI();
-    showToast("Berhasil masuk Admin Harian");
+    showToast("Berhasil masuk sebagai " + p.name);
   } else {
-    showToast("PIN Admin salah");
+    showToast("Kode akses salah");
   }
 };
 
 document.getElementById("btnAdminLogout").onclick = () => {
   isAdmin = false;
   isSuperAdmin = false;
+  currentOrgSessionId = "";
+  currentOrgSessionTier = "";
   sessionStorage.removeItem(LS_KEYS.adminActive);
   sessionStorage.removeItem("tnaj_super_session_v1");
+  sessionStorage.removeItem("tnaj_org_session_id_v1");
+  sessionStorage.removeItem("tnaj_org_session_tier_v1");
   syncAdminUI();
-  showToast("Keluar dari Mode Admin");
+  showToast("Keluar dari Mode Pengurus / Admin");
+};
+
+document.getElementById("btnSaveSelfCode").onclick = () => {
+  if (!isOrgLoggedIn()) return;
+  const nc = document.getElementById("selfNewAccessCode").value.trim();
+  if (nc.length < 4) { showToast("Kode akses minimal 4 karakter/angka"); return; }
+  const list = getOrgList().slice();
+  const idx = list.findIndex(x => x.id === currentOrgSessionId);
+  if (idx < 0) { showToast("Data pengurus tidak ditemukan"); return; }
+  list[idx] = Object.assign({}, list[idx], { accessCode: nc, codeChanged: true });
+  persistOrg(list);
+  document.getElementById("selfNewAccessCode").value = "";
+  showToast("Kode akses pribadi berhasil diperbarui!");
 };
 
 // Pintu rahasia Super Admin: ketuk footer di bawah menu titik tiga sebanyak 5x
@@ -1808,39 +1945,69 @@ document.getElementById("btnSubmitUpload").onclick = async () => {
   }
 };
 
-// ===== SUSUNAN KEPENGURUSAN =====
+// ===== SUSUNAN KEPENGURUSAN (PUSAT & DAERAH + FOTO + KODE AKSES 1234) =====
 function getOrgList() {
   if (Array.isArray(cloudOrg) && cloudOrg.length) return cloudOrg;
   const saved = getJSON(LS_KEYS.org, null);
   if (Array.isArray(saved) && saved.length) return saved;
-  return DEFAULT_ORG;
+  return DEFAULT_ORG.map(x => Object.assign({ tier: "pusat", region: "Nasional", photoUrl: "", accessCode: "1234" }, x));
 }
 function persistOrg(list) {
   cloudOrg = list;
-  persistOrg(list);
+  setJSON(LS_KEYS.org, list);
   if (tnajDb) {
     tnajDb.collection("tnaj_config").doc("org").set({ items: list, updatedAt: new Date().toISOString() }, { merge: true }).catch(()=>{});
   }
+  populateAdminAccountSelect();
+}
+
+function canManageOrgItem(item) {
+  if (isSuperAdmin) return true;
+  if (isAdminPusat() && item.tier !== "pusat") return true;
+  return false;
 }
 
 function renderOrg() {
-  const list = getOrgList();
+  const rawList = getOrgList();
+  const sorted = rawList.slice().sort((a, b) => {
+    const ra = (a.tier === "pusat") ? 1 : 2;
+    const rb = (b.tier === "pusat") ? 1 : 2;
+    if (ra !== rb) return ra - rb;
+    return String(a.region || "").localeCompare(String(b.region || ""), "id");
+  });
+  const list = orgFilter === "all" ? sorted : sorted.filter(p => (p.tier || "pusat") === orgFilter);
   const wrap = document.getElementById("orgList");
+  if (!wrap) return;
   if (!list.length) {
-    wrap.innerHTML = `<div class="card empty-state">Belum ada data pengurus.</div>`;
+    wrap.innerHTML = `<div class="card empty-state">Belum ada data pengurus pada kategori ini.</div>`;
     return;
   }
   wrap.innerHTML = list.map(p => {
+    const tier = p.tier === "daerah" ? "daerah" : "pusat";
     const initial = (String(p.name || "P").trim()[0] || "P").toUpperCase();
+    const avatarHtml = p.photoUrl
+      ? `<img src="${esc(p.photoUrl)}" class="member-avatar" style="cursor:pointer;" onclick="openLightbox('${esc(p.photoUrl)}')" alt="${esc(p.name)}">`
+      : `<div class="org-avatar">${esc(initial)}</div>`;
+    const tierBadge = tier === "pusat"
+      ? `<span class="member-badge badge-kholifah">🏛️ Pengurus Pusat</span>`
+      : `<span class="member-badge badge-jamaah">📍 Pengurus Daerah${p.region ? " • " + esc(p.region) : ""}</span>`;
+    const codeLine = isSuperAdmin
+      ? `<div class="org-note" style="color:#b45309;font-weight:700;">🔑 Kode Akses: ${esc(p.accessCode || "1234")}</div>`
+      : (isAdminPusat() && tier === "daerah"
+        ? `<div class="org-note" style="color:#1e3a8a;font-weight:700;">🔑 Kode Akses Awal: ${esc(p.accessCode || "1234")}</div>`
+        : "");
+    const allowEdit = canManageOrgItem(p);
     return `
-      <div class="org-card">
-        <div class="org-avatar">${esc(initial)}</div>
+      <div class="org-card" style="border-left:4px solid ${tier === "pusat" ? "var(--gold)" : "#0284c7"};">
+        ${avatarHtml}
         <div class="org-info">
+          <div style="margin-bottom:2px;">${tierBadge}</div>
           <div class="org-role">${esc(p.role)}</div>
           <div class="org-name">${esc(p.name)}</div>
           ${p.note ? `<div class="org-note">${esc(p.note)}</div>` : ""}
+          ${codeLine}
         </div>
-        ${(isAdmin || isSuperAdmin) ? `
+        ${allowEdit ? `
           <div style="display:flex;flex-direction:column;gap:5px;">
             <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="editOrg('${esc(p.id)}')">Edit</button>
             <button type="button" class="btn btn-danger" onclick="deleteOrg('${esc(p.id)}')">Hapus</button>
@@ -1850,53 +2017,136 @@ function renderOrg() {
   }).join("");
 }
 
+document.querySelectorAll("#orgFilterRow .filter-pill").forEach(pill => {
+  pill.onclick = () => {
+    document.querySelectorAll("#orgFilterRow .filter-pill").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    orgFilter = pill.dataset.ofilter;
+    renderOrg();
+  };
+});
+
 const orgModal = document.getElementById("orgModal");
-document.getElementById("btnOpenAddOrg").onclick = () => {
-  document.getElementById("orgModalTitle").textContent = "Tambah Pengurus";
+function openAddOrgModal(tier) {
+  if (tier === "pusat" && !isSuperAdmin) { showToast("Hanya Super Admin yang dapat mendaftarkan Pengurus Pusat"); return; }
+  if (tier === "daerah" && !isSuperAdmin && !isAdminPusat()) { showToast("Hanya Admin Pusat / Super Admin yang dapat mendaftarkan Pengurus Daerah"); return; }
+  document.getElementById("orgModalTitle").textContent = tier === "pusat" ? "Daftarkan Pengurus Pusat" : "Daftarkan Pengurus Daerah";
   document.getElementById("orgEditId").value = "";
+  document.getElementById("orgTierInput").value = tier;
+  const tb = document.getElementById("orgTierBanner");
+  tb.textContent = tier === "pusat" ? "🏛️ Kategori: Pengurus Pusat (Khusus Super Admin)" : "📍 Kategori: Pengurus Daerah (Oleh Admin Pusat)";
+  tb.style.background = tier === "pusat" ? "#fef3c7" : "#eff6ff";
+  tb.style.color = tier === "pusat" ? "#92400e" : "#1e3a8a";
+  document.getElementById("orgRegionLabel").textContent = tier === "pusat" ? "Wilayah (Pusat / Nasional)" : "Wilayah Daerah (Provinsi / Kabupaten) *";
+  document.getElementById("orgRegion").value = tier === "pusat" ? "Nasional" : "";
   document.getElementById("orgRole").value = "";
   document.getElementById("orgName").value = "";
   document.getElementById("orgNote").value = "";
+  document.getElementById("orgPhoto").value = "";
+  document.getElementById("orgPhotoPreview").style.display = "none";
+  document.getElementById("orgAccessCode").value = "1234";
+  document.getElementById("orgAccessCodeWrap").style.display = "block";
   orgModal.classList.add("open");
-};
+}
+
+document.getElementById("btnOpenAddOrgPusat").onclick = () => openAddOrgModal("pusat");
+document.getElementById("btnOpenAddOrgDaerah").onclick = () => openAddOrgModal("daerah");
 document.getElementById("btnCloseOrgModal").onclick = () => orgModal.classList.remove("open");
+
+document.getElementById("orgPhoto").onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const prev = document.getElementById("orgPhotoPreview");
+  prev.src = URL.createObjectURL(f);
+  prev.style.display = "block";
+};
 
 window.editOrg = function(id) {
   const item = getOrgList().find(x => x.id === id);
   if (!item) return;
-  document.getElementById("orgModalTitle").textContent = "Edit Pengurus";
+  if (!canManageOrgItem(item)) { showToast("Anda tidak memiliki izin mengubah data pengurus ini"); return; }
+  const tier = item.tier === "daerah" ? "daerah" : "pusat";
+  document.getElementById("orgModalTitle").textContent = tier === "pusat" ? "Edit Pengurus Pusat" : "Edit Pengurus Daerah";
   document.getElementById("orgEditId").value = item.id;
+  document.getElementById("orgTierInput").value = tier;
+  const tb = document.getElementById("orgTierBanner");
+  tb.textContent = tier === "pusat" ? "🏛️ Kategori: Pengurus Pusat" : "📍 Kategori: Pengurus Daerah";
+  tb.style.background = tier === "pusat" ? "#fef3c7" : "#eff6ff";
+  tb.style.color = tier === "pusat" ? "#92400e" : "#1e3a8a";
   document.getElementById("orgRole").value = item.role || "";
   document.getElementById("orgName").value = item.name || "";
+  document.getElementById("orgRegion").value = item.region || (tier === "pusat" ? "Nasional" : "");
   document.getElementById("orgNote").value = item.note || "";
+  document.getElementById("orgPhoto").value = "";
+  const prev = document.getElementById("orgPhotoPreview");
+  if (item.photoUrl) { prev.src = item.photoUrl; prev.style.display = "block"; } else { prev.style.display = "none"; }
+  document.getElementById("orgAccessCode").value = item.accessCode || "1234";
+  document.getElementById("orgAccessCodeWrap").style.display = isSuperAdmin ? "block" : "none";
   orgModal.classList.add("open");
 };
 
 window.deleteOrg = function(id) {
-  if (!confirm("Hapus pengurus ini?")) return;
+  const item = getOrgList().find(x => x.id === id);
+  if (!item) return;
+  if (!canManageOrgItem(item)) { showToast("Anda tidak memiliki izin menghapus pengurus ini"); return; }
+  if (!confirm("Hapus data pengurus ini?")) return;
   persistOrg(getOrgList().filter(x => x.id !== id));
   renderOrg();
   showToast("Data pengurus dihapus");
 };
 
-document.getElementById("btnSaveOrg").onclick = () => {
+document.getElementById("btnSaveOrg").onclick = async () => {
   const id = document.getElementById("orgEditId").value;
+  const tier = document.getElementById("orgTierInput").value === "daerah" ? "daerah" : "pusat";
   const role = document.getElementById("orgRole").value.trim();
   const name = document.getElementById("orgName").value.trim();
+  const region = document.getElementById("orgRegion").value.trim() || (tier === "pusat" ? "Nasional" : "");
   const note = document.getElementById("orgNote").value.trim();
+  const photoFile = document.getElementById("orgPhoto").files && document.getElementById("orgPhoto").files[0];
+
+  if (tier === "pusat" && !isSuperAdmin) { showToast("Khusus Super Admin"); return; }
+  if (tier === "daerah" && !isSuperAdmin && !isAdminPusat()) { showToast("Khusus Admin Pusat / Super Admin"); return; }
   if (!role || !name) { showToast("Jabatan dan nama wajib diisi"); return; }
+  if (tier === "daerah" && !region) { showToast("Wilayah daerah wajib diisi"); return; }
 
   const list = getOrgList().slice();
-  if (id) {
-    const idx = list.findIndex(x => x.id === id);
-    if (idx >= 0) list[idx] = { id, role, name, note };
-  } else {
-    list.push({ id: "org_" + Date.now(), role, name, note });
+  const existing = id ? (list.find(x => x.id === id) || {}) : {};
+  if (!id && !photoFile) { showToast("Wajib upload foto pengurus dari galeri"); return; }
+
+  const btn = document.getElementById("btnSaveOrg");
+  btn.disabled = true; btn.textContent = "Menyimpan data & foto...";
+  try {
+    const photoUrl = photoFile ? await processMemberPhoto(photoFile) : (existing.photoUrl || "");
+    const rawCode = document.getElementById("orgAccessCode").value.trim();
+    const accessCode = id
+      ? (isSuperAdmin && rawCode.length >= 4 ? rawCode : (existing.accessCode || "1234"))
+      : (rawCode.length >= 4 ? rawCode : "1234");
+    const rec = {
+      id: id || ("org_" + Date.now()),
+      tier,
+      role,
+      name,
+      region,
+      note,
+      photoUrl,
+      accessCode
+    };
+    if (id) {
+      const idx = list.findIndex(x => x.id === id);
+      if (idx >= 0) list[idx] = rec; else list.push(rec);
+    } else {
+      list.push(rec);
+    }
+    persistOrg(list);
+    orgModal.classList.remove("open");
+    renderOrg();
+    showToast("Data pengurus tersimpan & tersinkron!");
+  } catch (e) {
+    console.error(e);
+    showToast("Gagal menyimpan data pengurus");
+  } finally {
+    btn.disabled = false; btn.textContent = "Simpan Data Pengurus";
   }
-  setJSON(LS_KEYS.org, list);
-  orgModal.classList.remove("open");
-  renderOrg();
-  showToast("Data pengurus disimpan");
 };
 
 // ===== LIGHTBOX =====
@@ -1919,6 +2169,7 @@ if (tnajDb) {
     if (doc.exists && Array.isArray((doc.data() || {}).items)) {
       cloudOrg = doc.data().items;
       setJSON(LS_KEYS.org, cloudOrg);
+      if (typeof populateAdminAccountSelect === "function") populateAdminAccountSelect();
       renderOrg();
     }
   }, err => console.warn("Org sync:", err));
