@@ -1996,6 +1996,50 @@ function resolveCurrentMember() {
   return currentMember;
 }
 
+
+function normalizeKholifahNo(v) {
+  const s = String(v || "").trim().replace(/\s+/g, "");
+  if (!s) return "";
+  const digits = s.replace(/\D/g, "");
+  if (digits && /^\d+$/.test(s)) return String(parseInt(digits, 10));
+  return s.toLowerCase();
+}
+
+async function checkDuplicateMember(phoneNorm, noKholifah, excludeId) {
+  const listMap = new Map();
+  getAllMembers().forEach(m => { if (m && m.id) listMap.set(m.id, m); });
+  if (tnajDb) {
+    try {
+      const snap = await tnajDb.collection("tnaj_members").get();
+      snap.forEach(d => {
+        const data = Object.assign({ id: d.id }, d.data() || {});
+        listMap.set(d.id, data);
+      });
+    } catch (e) {
+      console.warn("Duplicate live check fallback:", e);
+    }
+  }
+  const nk = normalizeKholifahNo(noKholifah);
+  for (const m of listMap.values()) {
+    if (excludeId && m.id === excludeId) continue;
+    if (phoneNorm && normalizePhone(m.phone) === phoneNorm) {
+      return {
+        type: "phone",
+        name: m.name || "anggota lain",
+        message: `Nomor HP ini sudah terdaftar atas nama "${m.name || "anggota lain"}". Silakan gunakan tab Masuk dengan No HP atau hubungi Admin.`
+      };
+    }
+    if (nk && m.status === "kholifah" && normalizeKholifahNo(m.noKholifah) === nk) {
+      return {
+        type: "kholifah",
+        name: m.name || "Kholifah lain",
+        message: `Nomor Kholifah #${noKholifah} sudah terdaftar atas nama "${m.name || "Kholifah lain"}". Pastikan tidak terjadi nomor ganda atau hubungi Admin.`
+      };
+    }
+  }
+  return null;
+}
+
 function saveMemberRecord(mem) {
   const local = getJSON(MEM_KEYS.members, []);
   const idx = local.findIndex(x => x.id === mem.id);
@@ -2208,6 +2252,12 @@ document.getElementById("btnSubmitRegister").onclick = async () => {
   msgEl.textContent = "";
 
   try {
+    const dup = await checkDuplicateMember(phoneNorm, status === "kholifah" ? noKholifah : "", "");
+    if (dup) {
+      msgEl.textContent = dup.message;
+      showToast(dup.type === "phone" ? "Nomor HP sudah terdaftar!" : "Nomor Kholifah sudah terdaftar!");
+      return;
+    }
     const photoUrl = await processMemberPhoto(photoFile);
     const id = "m_" + phoneNorm;
     const mem = {
@@ -2490,6 +2540,12 @@ document.getElementById("btnSaveBaiat").onclick = async () => {
   const btn = document.getElementById("btnSaveBaiat");
   btn.disabled = true; btn.textContent = "Menyimpan...";
   try {
+    const dup = await checkDuplicateMember(phoneNorm, "", "");
+    if (dup && dup.type === "phone") {
+      showToast(dup.message);
+      alert(dup.message);
+      return;
+    }
     const photoUrl = photoFile ? await processMemberPhoto(photoFile) : "";
     const id = "m_" + phoneNorm;
     const mem = {
@@ -2550,6 +2606,14 @@ document.getElementById("btnSaveUpgrade").onclick = async () => {
 
   const existing = getAllMembers().find(x => x.id === id);
   if (!existing) return;
+  if (st === "kholifah") {
+    const dup = await checkDuplicateMember("", noK, id);
+    if (dup) {
+      showToast(dup.message);
+      alert(dup.message);
+      return;
+    }
+  }
   const updated = Object.assign({}, existing, {
     status: st,
     noKholifah: st === "kholifah" ? noK : "",
@@ -2612,8 +2676,15 @@ document.getElementById("btnSaveMemberEdit").onclick = async () => {
   const btn = document.getElementById("btnSaveMemberEdit");
   btn.disabled = true; btn.textContent = "Menyimpan...";
   try {
-    const photoUrl = photoFile ? await processMemberPhoto(photoFile) : (existing.photoUrl || "");
     const status = document.getElementById("emStatus").value;
+    const noKholifahInput = status === "kholifah" ? document.getElementById("emNoKholifah").value.trim() : "";
+    const dup = await checkDuplicateMember(phoneNorm || "", noKholifahInput, oldId || "");
+    if (dup) {
+      showToast(dup.message);
+      alert(dup.message);
+      return;
+    }
+    const photoUrl = photoFile ? await processMemberPhoto(photoFile) : (existing.photoUrl || "");
     const id = oldId || (phoneNorm ? ("m_" + phoneNorm) : ("m_" + Date.now()));
     const updated = Object.assign({}, existing, {
       id,
