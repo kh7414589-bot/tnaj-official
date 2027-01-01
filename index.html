@@ -913,7 +913,7 @@
         <div class="card" id="adminShareLinkCard">
           <h3 class="section-title" style="font-size:14.5px;">🔗 Link Pendaftaran Anggota (Khusus Admin)</h3>
           <p class="muted" style="margin:0 0 8px;">Bagikan link resmi ini hanya kepada anggota yang sudah terdaftar. Hanya tampil di dalam Panel Admin.</p>
-          <input type="text" id="adminAppLinkInput" readonly style="background:#f8fafc;font-weight:700;color:var(--navy);margin-bottom:8px;">
+          <input type="text" id="adminAppLinkInput" value="https://tnaj-official.vercel.app/" readonly style="background:#f8fafc;font-weight:700;color:var(--navy);margin-bottom:8px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button type="button" class="btn btn-navy" id="btnCopyAdminLink">📋 Salin Link</button>
             <button type="button" class="btn btn-gold" id="btnShareAdminWA">📤 Kirim WA</button>
@@ -1283,6 +1283,17 @@ let cloudFeed = [];
 let cloudOrg = null;
 let cloudSettings = null;
 let cloudRoles = null;
+var MEM_KEYS = {
+  members: "tnaj_members_v1",
+  activePhone: "tnaj_active_phone_v1",
+  activeId: "tnaj_active_member_id_v1"
+};
+
+var cloudMembers = [];
+var memberFilter = "all";
+var currentMember = null;
+var deferredInstallPrompt = null;
+var _gateAdminBypass = false;
 let isSuperAdmin = sessionStorage.getItem("tnaj_super_session_v1") === "1";
 try {
   if (window.firebase && TNAJ_FIREBASE_CONFIG.projectId) {
@@ -1500,6 +1511,7 @@ function syncAdminUI() {
   }
   renderOrg();
   renderFeed();
+  if (typeof syncAdminShareLink === "function") syncAdminShareLink();
   if (typeof renderMembers === "function") renderMembers();
   if (typeof syncMemberGate === "function") syncMemberGate();
 }
@@ -1930,17 +1942,7 @@ if (tnajDb) {
 // =========================================================================
 // SISTEM ANGGOTA, KHOLIFAH, SYARIFAH, BAI'AT BARU & AUTO-LOGIN NO HP
 // =========================================================================
-const MEM_KEYS = {
-  members: "tnaj_members_v1",
-  activePhone: "tnaj_active_phone_v1",
-  activeId: "tnaj_active_member_id_v1"
-};
 
-let cloudMembers = [];
-let memberFilter = "all";
-let currentMember = null;
-let deferredInstallPrompt = null;
-let _gateAdminBypass = false;
 
 function normalizePhone(p) {
   let d = String(p || "").replace(/\D/g, "");
