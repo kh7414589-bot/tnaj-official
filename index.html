@@ -910,6 +910,16 @@
           <button type="button" class="btn btn-gold" id="btnAdminLogout">Keluar Mode Admin</button>
         </div>
 
+        <div class="card" id="adminShareLinkCard">
+          <h3 class="section-title" style="font-size:14.5px;">🔗 Link Pendaftaran Anggota (Khusus Admin)</h3>
+          <p class="muted" style="margin:0 0 8px;">Bagikan link resmi ini hanya kepada anggota yang sudah terdaftar. Hanya tampil di dalam Panel Admin.</p>
+          <input type="text" id="adminAppLinkInput" readonly style="background:#f8fafc;font-weight:700;color:var(--navy);margin-bottom:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn btn-navy" id="btnCopyAdminLink">📋 Salin Link</button>
+            <button type="button" class="btn btn-gold" id="btnShareAdminWA">📤 Kirim WA</button>
+          </div>
+        </div>
+
         <div class="card" id="superAdminOnlyCard" style="display:none;border:2px solid var(--gold);">
           <h3 class="section-title" style="font-size:14.5px;">👑 Kontrol Super Admin (Rahasia)</h3>
           <p class="muted" style="margin:0 0 8px;">Khusus pengawas utama. Pengaturan di sini otomatis tersinkron ke semua HP lewat Firebase.</p>
@@ -2659,6 +2669,45 @@ if (tnajDb) {
 }
 syncMemberGate();
 renderMembers();
+
+
+// ===== LINK PENDAFTARAN KHUSUS MENU ADMIN =====
+function getTnajShareUrl() {
+  try {
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      return location.origin + location.pathname.replace(/index\.html$/i, "");
+    }
+  } catch (e) {}
+  return "https://tnaj-official.vercel.app";
+}
+function syncAdminShareLink() {
+  const inp = document.getElementById("adminAppLinkInput");
+  if (inp) inp.value = getTnajShareUrl();
+}
+syncAdminShareLink();
+const _btnCopyAdminLink = document.getElementById("btnCopyAdminLink");
+if (_btnCopyAdminLink) {
+  _btnCopyAdminLink.onclick = async () => {
+    const url = getTnajShareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Link berhasil disalin!");
+    } catch (e) {
+      const inp = document.getElementById("adminAppLinkInput");
+      if (inp) { inp.select(); inp.setSelectionRange(0, 9999); }
+      document.execCommand("copy");
+      showToast("Link disalin!");
+    }
+  };
+}
+const _btnShareAdminWA = document.getElementById("btnShareAdminWA");
+if (_btnShareAdminWA) {
+  _btnShareAdminWA.onclick = () => {
+    const url = getTnajShareUrl();
+    const msg = "Assalamu'alaikum Wr. Wb.\n\nSilakan buka link resmi *JAMAAH THORIQOH NAQSYABANDIYAH AL KHOLIDIYAH JALALIAH BANDAR TINGGI SIMALUNGUN* untuk mengisi data anggota & install APK TNAJ:\n\n" + url + "\n\nJika sudah pernah terdaftar dan keluar, cukup masuk kembali menggunakan Nomor HP Anda.";
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  };
+}
 
 </script>
 </body>
