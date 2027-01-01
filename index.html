@@ -549,7 +549,7 @@
       <div class="nav-sep"></div>
       <button type="button" class="nav-item" data-page="admin">⚙️ Panel Admin &amp; Pengaturan</button>
     </nav>
-    <div class="drawer-foot">
+    <div class="drawer-foot" id="superAdminTap" style="cursor:pointer;user-select:none;">
       Aplikasi Resmi Mandiri<br>Terpisah dari Toko Modern
     </div>
   </aside>
@@ -640,25 +640,38 @@
         <button type="button" class="btn btn-navy btn-block" id="btnAdminLogin" style="margin-top:12px;">Masuk Admin</button>
       </div>
 
+      <div id="maintNoticeCard" class="card" style="display:none;background:#fef2f2;border-color:#fca5a5;">
+        <h3 class="section-title" style="color:#b91c1c;font-size:14.5px;">🔒 Mode Pemeliharaan Aktif</h3>
+        <p class="muted" style="color:#7f1d1d;margin:0;">Pengelola sistem sedang melakukan upgrade/perawatan. Akses Admin Harian ditutup sementara.</p>
+      </div>
+
       <div id="adminPanelContent" style="display:none;">
         <div class="card card-gold">
-          <h2 class="section-title">⚙️ Panel Admin Yayasan / Organisasi</h2>
-          <p class="muted" style="margin:0 0 10px;">Status Admin aktif. Anda dapat mengelola galeri kegiatan dan susunan kepengurusan.</p>
+          <h2 class="section-title" id="adminRoleTitle">⚙️ Panel Admin Yayasan / Organisasi</h2>
+          <p class="muted" id="adminRoleDesc" style="margin:0 0 10px;">Status Admin aktif. Anda dapat mengelola galeri kegiatan dan susunan kepengurusan.</p>
           <button type="button" class="btn btn-gold" id="btnAdminLogout">Keluar Mode Admin</button>
         </div>
 
-        <div class="card">
-          <h3 class="section-title" style="font-size:14.5px;">☁️ Pengaturan Cloudinary (Upload Tanpa Batas ke Semua HP)</h3>
-          <p class="muted" style="margin:0 0 8px;">
-            Selama belum diisi, foto/video tetap bisa di-upload langsung untuk uji coba di HP ini (tersimpan lokal di browser). Setelah diisi, semua kiriman otomatis tersinkron ke seluruh HP pengguna.
-          </p>
+        <div class="card" id="superAdminOnlyCard" style="display:none;border:2px solid var(--gold);">
+          <h3 class="section-title" style="font-size:14.5px;">👑 Kontrol Super Admin (Rahasia)</h3>
+          <p class="muted" style="margin:0 0 8px;">Khusus pengawas utama. Pengaturan di sini otomatis tersinkron ke semua HP lewat Firebase.</p>
+
           <label class="fld" for="cldName">Cloudinary Cloud Name</label>
-          <input type="text" id="cldName" placeholder="Contoh: nama-cloud-anda">
+          <input type="text" id="cldName" placeholder="Contoh: o94x2u71">
           <label class="fld" for="cldPreset">Upload Preset (Unsigned)</label>
           <input type="text" id="cldPreset" placeholder="Contoh: tnaj_upload">
-          <label class="fld" for="newAdminPin">Ganti PIN Admin (opsional)</label>
-          <input type="password" id="newAdminPin" inputmode="numeric" placeholder="Kosongkan jika tidak ingin mengubah">
-          <button type="button" class="btn btn-navy btn-block" id="btnSaveSettings" style="margin-top:12px;">Simpan Pengaturan</button>
+
+          <label class="fld" for="newAdminPin">Reset / Ganti PIN Admin Harian</label>
+          <input type="password" id="newAdminPin" inputmode="numeric" placeholder="Kosongkan jika tidak mengubah (default: 123456)">
+          <label class="fld" for="newSuperPin">Ganti PIN Super Admin (Rahasia)</label>
+          <input type="password" id="newSuperPin" inputmode="numeric" placeholder="Kosongkan jika tidak mengubah">
+
+          <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;font-weight:800;color:var(--navy);cursor:pointer;">
+            <input type="checkbox" id="chkMaintMode" style="width:18px;height:18px;">
+            Kunci sementara akses Admin Harian (Mode Pemeliharaan)
+          </label>
+
+          <button type="button" class="btn btn-navy btn-block" id="btnSaveSettings" style="margin-top:12px;">Simpan Pengaturan Super Admin</button>
         </div>
       </div>
     </section>
@@ -734,6 +747,8 @@ let tnajDb = null;
 let cloudFeed = [];
 let cloudOrg = null;
 let cloudSettings = null;
+let cloudRoles = null;
+let isSuperAdmin = sessionStorage.getItem("tnaj_super_session_v1") === "1";
 try {
   if (window.firebase && TNAJ_FIREBASE_CONFIG.projectId) {
     if (!firebase.apps.length) firebase.initializeApp(TNAJ_FIREBASE_CONFIG);
@@ -810,7 +825,15 @@ function getSettings() {
 }
 
 function getAdminPin() {
+  if (cloudRoles && cloudRoles.adminPin) return String(cloudRoles.adminPin);
   return localStorage.getItem(LS_KEYS.pin) || "123456";
+}
+function getSuperPin() {
+  if (cloudRoles && cloudRoles.superPin) return String(cloudRoles.superPin);
+  return localStorage.getItem("tnaj_super_pin_v1") || "0000";
+}
+function isMaintenanceOn() {
+  return !!(cloudRoles && cloudRoles.maintenance);
 }
 
 function formatDate(iso) {
@@ -906,14 +929,35 @@ document.querySelectorAll(".nav-item").forEach(btn => {
 
 // ===== RENDER ADMIN STATE =====
 function syncAdminUI() {
-  document.getElementById("adminStatusChip").classList.toggle("show", isAdmin);
-  document.getElementById("adminLoginCard").style.display = isAdmin ? "none" : "block";
-  document.getElementById("adminPanelContent").style.display = isAdmin ? "block" : "none";
-  document.getElementById("orgAdminBar").style.display = isAdmin ? "block" : "none";
-  if (isAdmin) {
+  const maint = isMaintenanceOn();
+  if (maint && isAdmin && !isSuperAdmin) {
+    isAdmin = false;
+    sessionStorage.removeItem(LS_KEYS.adminActive);
+  }
+  const hasAnyAdmin = isAdmin || isSuperAdmin;
+  const chip = document.getElementById("adminStatusChip");
+  chip.classList.toggle("show", hasAnyAdmin);
+  chip.textContent = isSuperAdmin ? "Super Admin" : "Admin Aktif";
+  chip.style.background = isSuperAdmin ? "#b45309" : "rgba(5, 150, 105, 0.9)";
+
+  document.getElementById("maintNoticeCard").style.display = (maint && !isSuperAdmin) ? "block" : "none";
+  document.getElementById("adminLoginCard").style.display = (!hasAnyAdmin && !maint) ? "block" : "none";
+  document.getElementById("adminPanelContent").style.display = hasAnyAdmin ? "block" : "none";
+  document.getElementById("orgAdminBar").style.display = hasAnyAdmin ? "block" : "none";
+  document.getElementById("superAdminOnlyCard").style.display = isSuperAdmin ? "block" : "none";
+
+  document.getElementById("adminRoleTitle").textContent = isSuperAdmin
+    ? "👑 Super Admin Aktif (Akses Penuh)"
+    : "⚙️ Panel Admin Yayasan / Organisasi";
+  document.getElementById("adminRoleDesc").textContent = isSuperAdmin
+    ? "Anda dapat mengelola galeri, kepengurusan, PIN Admin Harian, Cloudinary, dan mode pemeliharaan."
+    : "Status Admin Harian aktif. Anda dapat mengelola galeri kegiatan dan susunan kepengurusan.";
+
+  if (isSuperAdmin) {
     const s = getSettings();
     document.getElementById("cldName").value = s.cloudName || "";
     document.getElementById("cldPreset").value = s.uploadPreset || "";
+    document.getElementById("chkMaintMode").checked = maint;
   }
   renderOrg();
   renderFeed();
@@ -921,12 +965,16 @@ function syncAdminUI() {
 
 document.getElementById("btnAdminLogin").onclick = () => {
   const pin = document.getElementById("adminPinInput").value.trim();
+  if (isMaintenanceOn()) {
+    showToast("Sedang dalam mode pemeliharaan");
+    return;
+  }
   if (pin === getAdminPin()) {
     isAdmin = true;
     sessionStorage.setItem(LS_KEYS.adminActive, "1");
     document.getElementById("adminPinInput").value = "";
     syncAdminUI();
-    showToast("Berhasil masuk Mode Admin");
+    showToast("Berhasil masuk Admin Harian");
   } else {
     showToast("PIN Admin salah");
   }
@@ -934,24 +982,67 @@ document.getElementById("btnAdminLogin").onclick = () => {
 
 document.getElementById("btnAdminLogout").onclick = () => {
   isAdmin = false;
+  isSuperAdmin = false;
   sessionStorage.removeItem(LS_KEYS.adminActive);
+  sessionStorage.removeItem("tnaj_super_session_v1");
   syncAdminUI();
   showToast("Keluar dari Mode Admin");
 };
 
+// Pintu rahasia Super Admin: ketuk footer di bawah menu titik tiga sebanyak 5x
+let _superTapCount = 0;
+let _superTapTimer = null;
+document.getElementById("superAdminTap").onclick = () => {
+  _superTapCount++;
+  clearTimeout(_superTapTimer);
+  _superTapTimer = setTimeout(() => { _superTapCount = 0; }, 1800);
+  if (_superTapCount >= 5) {
+    _superTapCount = 0;
+    const pIn = prompt("Masukkan PIN Super Admin:");
+    if (pIn === null) return;
+    if (pIn.trim() === getSuperPin()) {
+      isSuperAdmin = true;
+      isAdmin = true;
+      sessionStorage.setItem("tnaj_super_session_v1", "1");
+      sessionStorage.setItem(LS_KEYS.adminActive, "1");
+      syncAdminUI();
+      goToPage("admin");
+      showToast("Super Admin aktif");
+    } else {
+      showToast("PIN salah");
+    }
+  }
+};
+
 document.getElementById("btnSaveSettings").onclick = () => {
+  if (!isSuperAdmin) { showToast("Khusus Super Admin"); return; }
   const cloudName = document.getElementById("cldName").value.trim();
   const uploadPreset = document.getElementById("cldPreset").value.trim();
-  const newPin = document.getElementById("newAdminPin").value.trim();
+  const newAdminPin = document.getElementById("newAdminPin").value.trim();
+  const newSuperPin = document.getElementById("newSuperPin").value.trim();
+  const maintenance = !!document.getElementById("chkMaintMode").checked;
+
   setJSON(LS_KEYS.settings, { cloudName, uploadPreset });
   if (tnajDb) {
     tnajDb.collection("tnaj_config").doc("settings").set({ cloudName, uploadPreset, updatedAt: new Date().toISOString() }, { merge: true }).catch(()=>{});
   }
-  if (newPin.length >= 4) {
-    localStorage.setItem(LS_KEYS.pin, newPin);
-    document.getElementById("newAdminPin").value = "";
+
+  const nextRoles = {
+    adminPin: newAdminPin.length >= 4 ? newAdminPin : getAdminPin(),
+    superPin: newSuperPin.length >= 4 ? newSuperPin : getSuperPin(),
+    maintenance,
+    updatedAt: new Date().toISOString()
+  };
+  cloudRoles = nextRoles;
+  localStorage.setItem(LS_KEYS.pin, nextRoles.adminPin);
+  localStorage.setItem("tnaj_super_pin_v1", nextRoles.superPin);
+  if (tnajDb) {
+    tnajDb.collection("tnaj_config").doc("roles").set(nextRoles, { merge: true }).catch(()=>{});
   }
-  showToast("Pengaturan berhasil disimpan");
+  document.getElementById("newAdminPin").value = "";
+  document.getElementById("newSuperPin").value = "";
+  syncAdminUI();
+  showToast("Pengaturan Super Admin tersimpan & tersinkron!");
 };
 
 // ===== RENDER FEED FOTO & VIDEO =====
@@ -982,7 +1073,7 @@ async function renderFeed() {
         </div>
         <h3 class="feed-title">${esc(item.title || "Dokumentasi Kegiatan")}</h3>
         ${item.desc ? `<p class="feed-desc">${esc(item.desc)}</p>` : ""}
-        ${isAdmin ? `
+        ${(isAdmin || isSuperAdmin) ? `
           <div class="feed-actions">
             <button type="button" class="btn btn-danger" onclick="deleteFeedItem('${esc(item.id)}')">Hapus</button>
           </div>` : ""}
@@ -1196,7 +1287,7 @@ function renderOrg() {
           <div class="org-name">${esc(p.name)}</div>
           ${p.note ? `<div class="org-note">${esc(p.note)}</div>` : ""}
         </div>
-        ${isAdmin ? `
+        ${(isAdmin || isSuperAdmin) ? `
           <div style="display:flex;flex-direction:column;gap:5px;">
             <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="editOrg('${esc(p.id)}')">Edit</button>
             <button type="button" class="btn btn-danger" onclick="deleteOrg('${esc(p.id)}')">Hapus</button>
@@ -1278,6 +1369,12 @@ if (tnajDb) {
       renderOrg();
     }
   }, err => console.warn("Org sync:", err));
+  tnajDb.collection("tnaj_config").doc("roles").onSnapshot(doc => {
+    if (doc.exists) {
+      cloudRoles = doc.data() || {};
+      syncAdminUI();
+    }
+  }, err => console.warn("Roles sync:", err));
   tnajDb.collection("tnaj_config").doc("settings").onSnapshot(doc => {
     if (doc.exists) {
       cloudSettings = doc.data() || {};
