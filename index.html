@@ -2548,40 +2548,84 @@ function deleteMemberRecord(id) {
 
 function compressImageToDataUrl(file, maxSize = 420, quality = 0.72) {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = ev => {
+    const drawToUrl = (img, w, h) => {
+      if (w > maxSize || h > maxSize) {
+        if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+        else { w = Math.round(w * maxSize / h); h = maxSize; }
+      }
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, w);
+      c.height = Math.max(1, h);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", quality);
+    };
+
+    // Method 1: URL.createObjectURL (matches working preview on Android Chrome)
+    try {
+      const objUrl = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
-        let w = img.width, h = img.height;
-        if (w > maxSize || h > maxSize) {
-          if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
-          else { w = Math.round(w * maxSize / h); h = maxSize; }
+        try {
+          const out = drawToUrl(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+          URL.revokeObjectURL(objUrl);
+          resolve(out);
+        } catch (err) {
+          URL.revokeObjectURL(objUrl);
+          reject(err);
         }
-        const c = document.createElement("canvas");
-        c.width = w; c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, h);
-        resolve(c.toDataURL("image/jpeg", quality));
       };
-      img.onerror = reject;
-      img.src = ev.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        // Method 2: FileReader fallback
+        try {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img2 = new Image();
+            img2.onload = () => resolve(drawToUrl(img2, img2.naturalWidth || img2.width, img2.naturalHeight || img2.height));
+            img2.onerror = () => reject(new Error("Format foto tidak didukung. Pilih foto JPG/PNG lain."));
+            img2.src = ev.target.result;
+          };
+          reader.onerror = () => reject(new Error("Foto gagal dibaca dari galeri. Coba pilih ulang fotonya."));
+          reader.readAsDataURL(file);
+        } catch (err2) {
+          reject(new Error("Foto gagal diproses. Coba pilih ulang fotonya."));
+        }
+      };
+      img.src = objUrl;
+    } catch (err0) {
+      reject(new Error("Foto gagal dibuka. Coba pilih ulang fotonya."));
+    }
   });
+}
+
+async function dataUrlToBlob(dataUrl) {
+  const res = await fetch(dataUrl);
+  return await res.blob();
 }
 
 async function processMemberPhoto(file) {
   if (!file) return "";
+  let compressedDataUrl = "";
+  try {
+    compressedDataUrl = await compressImageToDataUrl(file, 480, 0.78);
+  } catch (e) {
+    console.warn("Compress err:", e);
+  }
+
   const settings = getSettings();
   if (settings.cloudName && settings.uploadPreset) {
     try {
-      const res = await uploadToCloudinary(file, settings);
+      const uploadTarget = compressedDataUrl
+        ? new File([await dataUrlToBlob(compressedDataUrl)], (file.name || "foto.jpg").replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" })
+        : file;
+      const res = await uploadToCloudinary(uploadTarget, settings);
       if (res && res.secure_url) return res.secure_url;
     } catch (e) {
       console.warn("Cloudinary photo fallback to compressed:", e);
     }
   }
-  return await compressImageToDataUrl(file, 420, 0.72);
+  if (compressedDataUrl) return compressedDataUrl;
+  throw new Error("Foto gagal diproses. Silakan pilih ulang foto JPG/PNG dari galeri.");
 }
 
 function formatDateTimeIndo(val) {
