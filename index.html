@@ -4530,7 +4530,8 @@ syncQuickResumeUI();
             <img src="${safeUrl}" alt="${safeTitle}" class="ann-photo-zoom" data-url="${safeUrl}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;cursor:zoom-in;" loading="lazy">
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn-share-ann" data-id="${escapeHtml(item.id)}" style="flex:1;min-width:120px;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;">&#128172; Bagikan ke WA</button>
-              <a href="${safeUrl}" target="_blank" rel="noopener" style="flex:1;min-width:110px;background:#1b3b7a;color:#fff;text-decoration:none;text-align:center;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;">&#128269; Lihat Penuh</a>
+              <button type="button" class="btn-pdf-ann" data-id="${escapeHtml(item.id)}" style="flex:1;min-width:110px;background:#b45309;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;">&#128196; Unduh PDF</button>
+              <a href="${safeUrl}" target="_blank" rel="noopener" style="flex:1;min-width:105px;background:#1b3b7a;color:#fff;text-decoration:none;text-align:center;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;">&#128269; Lihat Penuh</a>
               ${delBtn}
             </div>
           </div>
@@ -4549,6 +4550,112 @@ syncQuickResumeUI();
           lbImg.src = u;
           lbOpen.href = u;
           lb.style.display = "flex";
+        }
+      };
+    });
+
+    function loadJsPdf() {
+      return new Promise((resolve, reject) => {
+        if (window.jspdf && window.jspdf.jsPDF) return resolve(window.jspdf.jsPDF);
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+        s.crossOrigin = "anonymous";
+        s.onload = () => (window.jspdf && window.jspdf.jsPDF) ? resolve(window.jspdf.jsPDF) : reject(new Error("jsPDF tidak tersedia"));
+        s.onerror = () => reject(new Error("Gagal memuat pembuat PDF."));
+        document.head.appendChild(s);
+      });
+    }
+
+    function loadImgCors(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Gagal memuat gambar pengumuman."));
+        img.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
+      });
+    }
+
+    wrap.querySelectorAll(".btn-pdf-ann").forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.getAttribute("data-id");
+        const item = annItems.find(x => x.id === id);
+        if (!item || !item.url) return;
+        const prev = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = "&#9203; Membuat PDF...";
+        try {
+          const [jsPDF, img] = await Promise.all([loadJsPdf(), loadImgCors(item.url)]);
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          const orientation = iw > ih ? "landscape" : "portrait";
+          const pdf = new jsPDF({ orientation, unit: "mm", format: "a4" });
+          const pw = pdf.internal.pageSize.getWidth();
+          const ph = pdf.internal.pageSize.getHeight();
+
+          // Official top header bar
+          pdf.setFillColor(15, 81, 50);
+          pdf.rect(0, 0, pw, 18, "F");
+          pdf.setDrawColor(201, 151, 44);
+          pdf.setLineWidth(0.8);
+          pdf.line(0, 18, pw, 18);
+
+          pdf.setTextColor(245, 208, 111);
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(9);
+          pdf.text("PENGUMUMAN RESMI TNAJ", 12, 7.5);
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFontSize(12);
+          pdf.text(String(item.title || "Pengumuman").slice(0, 75), 12, 13.8);
+
+          const dateLabel = formatTanggalID(item.createdAt);
+          if (dateLabel) {
+            pdf.setFont("helvetica", "normal");
+            pdf.setFontSize(8.5);
+            pdf.text(dateLabel, pw - 12, 13.8, { align: "right" });
+          }
+
+          let topY = 23;
+          if (item.desc) {
+            pdf.setTextColor(55, 65, 81);
+            pdf.setFont("helvetica", "normal");
+            pdf.setFontSize(9.5);
+            const lines = pdf.splitTextToSize(String(item.desc), pw - 24).slice(0, 4);
+            pdf.text(lines, 12, topY);
+            topY += lines.length * 4.5 + 3;
+          }
+
+          // Convert image to JPEG dataURL via canvas
+          const cvs = document.createElement("canvas");
+          cvs.width = iw;
+          cvs.height = ih;
+          const ctx = cvs.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, iw, ih);
+          ctx.drawImage(img, 0, 0);
+          const dataUrl = cvs.toDataURL("image/jpeg", 0.9);
+
+          const maxW = pw - 20;
+          const maxH = ph - topY - 12;
+          const ratio = Math.min(maxW / iw, maxH / ih);
+          const drawW = iw * ratio;
+          const drawH = ih * ratio;
+          const drawX = (pw - drawW) / 2;
+          pdf.addImage(dataUrl, "JPEG", drawX, topY, drawW, drawH);
+
+          pdf.setTextColor(107, 114, 128);
+          pdf.setFontSize(7.5);
+          pdf.text("Dokumen Resmi TNAJ - https://tnaj-official.vercel.app", pw / 2, ph - 5, { align: "center" });
+
+          const slug = String(item.title || "pengumuman")
+            .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "pengumuman";
+          pdf.save("pengumuman-tnaj-" + slug + ".pdf");
+          if (typeof showToast === "function") showToast("PDF pengumuman berhasil diunduh!");
+        } catch (err) {
+          alert("Gagal membuat PDF otomatis: " + (err && err.message ? err.message : err) + "\nSilakan gunakan tombol Lihat Penuh.");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = prev;
         }
       };
     });
