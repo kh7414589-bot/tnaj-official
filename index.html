@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1d45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TNAKJ Official">
+<title>Thariqat Naqsyabandiyah Al-Kholidiyah Jalaliyah</title>
+<style>
+  :root {
+    --navy: #0b1d45;
+    --navy-deep: #071433;
+    --navy-card: #102556;
+    --gold: #d4af37;
+    --gold-bright: #f6d56f;
+    --gold-soft: rgba(212, 175, 55, 0.22);
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --text: #111827;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --ok: #059669;
+    --err: #dc2626;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    padding: 0 0 36px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ===== 1. HEADER BANNER EKSKLUSIF ===== */
+  .hero-header {
+    width: 100%;
+    background: var(--navy-deep);
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid var(--gold);
+    line-height: 0;
+  }
+  .hero-header img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+    max-height: 280px;
+  }
+
+  /* ===== 2. BAR MENU TEPAT DI BAWAH HEADER (TITIK TIGA KIRI ATAS) ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: linear-gradient(135deg, #0b1d45 0%, #142f6a 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 4px 14px rgba(11, 29, 69, 0.22);
+  }
+  .dots-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(246, 213, 111, 0.55);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--gold-bright);
+    font-size: 22px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .dots-btn:active { transform: scale(0.95); background: rgba(246, 213, 111, 0.22); }
+  .topbar-title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .topbar-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-sub {
+    font-size: 10.5px;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-chip {
+    background: rgba(5, 150, 105, 0.9);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    display: none;
+  }
+  .admin-chip.show { display: inline-block; }
+
+  /* ===== 3. DRAWER MENU DARI TITIK TIGA ===== */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 20, 51, 0.58);
+    z-index: 1200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 285px;
+    max-width: 84vw;
+    background: var(--navy-deep);
+    color: #f8fafc;
+    z-index: 1250;
+    transform: translateX(-102%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    border-right: 2px solid var(--gold);
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.35);
+  }
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-head {
+    padding: 18px 16px 14px;
+    background: linear-gradient(135deg, #0b1d45, #173473);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .drawer-head h2 {
+    margin: 0;
+    font-size: 14px;
+    color: var(--gold-bright);
+    letter-spacing: 0.3px;
+  }
+  .drawer-close {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .drawer-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .nav-item {
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(212, 175, 55, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.1));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
+  .nav-sep {
+    height: 1px;
+    background: rgba(212, 175, 55, 0.25);
+    margin: 6px 4px;
+  }
+  .drawer-foot {
+    padding: 12px 14px;
+    font-size: 11px;
+    color: #94a3b8;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    text-align: center;
+  }
+
+  /* ===== 4. MAIN CONTAINER & CARDS ===== */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 12px;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(11, 29, 69, 0.05);
+  }
+  .card-gold {
+    background: linear-gradient(135deg, #0b1d45 0%, #14326e 100%);
+    color: #fff;
+    border: 1.5px solid var(--gold);
+  }
+  .section-title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--navy);
+  }
+  .card-gold .section-title { color: var(--gold-bright); }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .card-gold .muted { color: #dbeafe; }
+
+  /* Buttons & Inputs */
+  .btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #f6d56f, #c89b24);
+    color: #0b1d45;
+  }
+  .btn-navy {
+    background: var(--navy);
+    color: #fff;
+  }
+  .btn-danger {
+    background: var(--err);
+    color: #fff;
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+  .btn-outline {
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+  }
+  .btn-block { width: 100%; }
+
+  label.fld {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 10px 0 4px;
+  }
+  input[type="text"], input[type="password"], input[type="url"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    font-size: 13.5px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* ===== 5. FEED FOTO & VIDEO KEGIATAN ===== */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .filter-pill {
+    border: 1px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-pill.active {
+    background: var(--navy);
+    color: var(--gold-bright);
+    border-color: var(--gold);
+  }
+
+  .feed-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 12px rgba(11, 29, 69, 0.06);
+  }
+  .feed-media {
+    width: 100%;
+    background: #071433;
+    max-height: 460px;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+  }
+  .feed-media video, video.feed-media {
+    width: 100%;
+    max-height: 460px;
+    display: block;
+    background: #000;
+  }
+  .feed-body {
+    padding: 12px 14px;
+  }
+  .feed-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: var(--navy);
+    border: 1px solid #bfdbfe;
+  }
+  .badge-gold {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fcd34d;
+  }
+  .feed-title {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--navy);
+  }
+  .feed-desc {
+    margin: 0;
+    font-size: 13px;
+    color: #334155;
+    white-space: pre-wrap;
+  }
+  .feed-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  /* ===== 6. SUSUNAN KEPENGURUSAN ===== */
+  .org-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(11, 29, 69, 0.04);
+  }
+  .org-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--navy), #1e40af);
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 900;
+    flex-shrink: 0;
+    border: 2px solid var(--gold);
+  }
+  .org-info { flex: 1; min-width: 0; }
+  .org-role {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #b45309;
+  }
+  .org-name {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--navy);
+    margin: 2px 0;
+  }
+  .org-note {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ===== 7. MODAL / LIGHTBOX / TOAST ===== */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 20, 51, 0.8);
+    z-index: 1400;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 16px;
+    border-top: 4px solid var(--gold);
+  }
+  .lightbox-img {
+    max-width: 96vw;
+    max-height: 86vh;
+    border-radius: 10px;
+    border: 2px solid var(--gold);
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0b1d45;
+    color: var(--gold-bright);
+    border: 1px solid var(--gold);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    z-index: 1600;
+    display: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    text-align: center;
+    max-width: 90vw;
+  }
+  .toast.show { display: block; }
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+    display: none;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--navy), var(--gold));
+    width: 0%;
+    transition: width 0.2s;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== 1. HEADER FOTO EKSKLUSIF ===== -->
+  <header class="hero-header">
+    <img src="./header-tnaj.jpg" alt="Thariqat Naqsyabandiyah Al-Kholidiyah Jalaliyah" onerror="if(!this.dataset.t2){this.dataset.t2='1';this.src='./header-tnakj.jpg';}else{this.style.display='none';document.getElementById('heroFallback').style.display='block';}">
+    <div id="heroFallback" style="display:none;padding:28px 16px;text-align:center;color:#f6d56f;line-height:1.4;background:linear-gradient(135deg,#0b1d45,#173473);">
+      <div style="font-size:16px;font-weight:900;letter-spacing:0.6px;">THARIQAT NAQSYABANDIYAH</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-top:4px;">AL-KHOLIDIYAH JALALIYAH</div>
+    </div>
+  </header>
+
+  <!-- ===== 2. BAR NAVIGASI (TITIK TIGA KIRI ATAS DI BAWAH HEADER) ===== -->
+  <div class="topbar">
+    <button type="button" class="dots-btn" id="btnOpenDrawer" aria-label="Buka Menu">⋮</button>
+    <div class="topbar-title-wrap">
+      <div class="topbar-title" id="topbarPageTitle">Beranda Kegiatan</div>
+      <div class="topbar-sub">Thariqat Naqsyabandiyah Al-Kholidiyah Jalaliyah</div>
+    </div>
+    <span class="admin-chip" id="adminStatusChip">Admin Aktif</span>
+  </div>
+
+  <!-- ===== 3. DRAWER MENU ===== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="mainDrawer" aria-label="Menu Utama">
+    <div class="drawer-head">
+      <h2>Menu Utama</h2>
+      <button type="button" class="drawer-close" id="btnCloseDrawer" aria-label="Tutup Menu">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <button type="button" class="nav-item active" data-page="home">🏠 Beranda (Foto &amp; Video)</button>
+      <button type="button" class="nav-item" data-page="pengurus">🏛️ Susunan Kepengurusan</button>
+      <div class="nav-sep"></div>
+      <button type="button" class="nav-item" data-page="katalog">🛍️ Produk &amp; Layanan Digital</button>
+      <button type="button" class="nav-item" data-page="ppob">📱 Transaksi Harian (PPOB)</button>
+      <button type="button" class="nav-item" data-page="afiliasi">🤝 Program Afiliasi &amp; Rekanan</button>
+      <button type="button" class="nav-item" data-page="donasi">💳 Info Pembayaran &amp; QRIS</button>
+      <div class="nav-sep"></div>
+      <button type="button" class="nav-item" data-page="admin">⚙️ Panel Admin &amp; Pengaturan</button>
+    </nav>
+    <div class="drawer-foot">
+      Aplikasi Resmi Mandiri<br>Terpisah dari Toko Modern
+    </div>
+  </aside>
+
+  <!-- ===== 4. KONTEN UTAMA ===== -->
+  <main class="container">
+
+    <!-- HALAMAN: BERANDA (UPLOAD & FEED FOTO/VIDEO KEGIATAN) -->
+    <section class="page active" id="page-home">
+      <div class="card card-gold">
+        <h1 class="section-title">Galeri &amp; Video Kegiatan</h1>
+        <p class="muted" style="margin:0 0 12px;">
+          Dokumentasi foto dan video kegiatan terbaru. Upload langsung dari galeri HP tanpa batasan jumlah kiriman.
+        </p>
+        <button type="button" class="btn btn-gold btn-block" id="btnOpenUpload">
+          ➕ Upload Foto / Video dari Galeri
+        </button>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="filter-pill active" data-filter="all">Semua</button>
+        <button type="button" class="filter-pill" data-filter="foto">Foto</button>
+        <button type="button" class="filter-pill" data-filter="video">Video</button>
+      </div>
+
+      <div id="feedList"></div>
+    </section>
+
+    <!-- HALAMAN: SUSUNAN KEPENGURUSAN -->
+    <section class="page" id="page-pengurus">
+      <div class="card card-gold">
+        <h1 class="section-title">Susunan Kepengurusan</h1>
+        <p class="muted" style="margin:0;">
+          Struktur kepengurusan resmi Yayasan / Organisasi Thariqat Naqsyabandiyah Al-Kholidiyah Jalaliyah.
+        </p>
+      </div>
+
+      <div id="orgAdminBar" style="display:none;margin-bottom:12px;">
+        <button type="button" class="btn btn-navy btn-block" id="btnOpenAddOrg">➕ Tambah Pengurus Baru</button>
+      </div>
+
+      <div id="orgList"></div>
+    </section>
+
+    <!-- HALAMAN: KATALOG (SIAP DISAMBUNG) -->
+    <section class="page" id="page-katalog">
+      <div class="card">
+        <h2 class="section-title">🛍️ Produk &amp; Layanan Digital</h2>
+        <p class="muted">Ruang katalog mandiri untuk produk, kitab, audio, atau layanan resmi organisasi. Tidak tercampur dengan katalog Toko Modern.</p>
+        <div class="empty-state">Modul katalog siap diisi &amp; dihubungkan ke database Firebase baru milik yayasan/organisasi.</div>
+      </div>
+    </section>
+
+    <!-- HALAMAN: PPOB (SIAP DISAMBUNG) -->
+    <section class="page" id="page-ppob">
+      <div class="card">
+        <h2 class="section-title">📱 Transaksi Harian (PPOB)</h2>
+        <p class="muted">Layanan pulsa, paket data, token listrik, dan tagihan harian menggunakan webhook &amp; saldo terpisah.</p>
+        <div class="empty-state">Siap diaktifkan setelah Cloudflare Worker &amp; API terpisah dipasang.</div>
+      </div>
+    </section>
+
+    <!-- HALAMAN: AFILIASI (SIAP DISAMBUNG) -->
+    <section class="page" id="page-afiliasi">
+      <div class="card">
+        <h2 class="section-title">🤝 Program Afiliasi &amp; Rekanan</h2>
+        <p class="muted">Sistem pencatatan referensi dan komisi rekanan mandiri yang terpisah penuh dari Toko Modern.</p>
+        <div class="empty-state">Siap disambungkan ke proyek Firebase baru.</div>
+      </div>
+    </section>
+
+    <!-- HALAMAN: DONASI / QRIS -->
+    <section class="page" id="page-donasi">
+      <div class="card">
+        <h2 class="section-title">💳 Info Pembayaran &amp; QRIS</h2>
+        <p class="muted">Tampilkan QRIS resmi atau nomor rekening yayasan/organisasi sendiri di halaman ini.</p>
+        <div class="empty-state">Admin dapat mengunggah gambar QRIS dan nomor rekening resmi di tahap konfigurasi berikutnya.</div>
+      </div>
+    </section>
+
+    <!-- HALAMAN: PANEL ADMIN -->
+    <section class="page" id="page-admin">
+      <div class="card" id="adminLoginCard">
+        <h2 class="section-title">🔐 Login Panel Admin</h2>
+        <p class="muted">Masukkan PIN Admin untuk mengelola kepengurusan, menghapus kiriman kegiatan, dan mengatur sinkronisasi cloud.</p>
+        <label class="fld" for="adminPinInput">PIN Admin</label>
+        <input type="password" id="adminPinInput" inputmode="numeric" placeholder="Masukkan PIN Admin (default: 123456)">
+        <button type="button" class="btn btn-navy btn-block" id="btnAdminLogin" style="margin-top:12px;">Masuk Admin</button>
+      </div>
+
+      <div id="adminPanelContent" style="display:none;">
+        <div class="card card-gold">
+          <h2 class="section-title">⚙️ Panel Admin Yayasan / Organisasi</h2>
+          <p class="muted" style="margin:0 0 10px;">Status Admin aktif. Anda dapat mengelola galeri kegiatan dan susunan kepengurusan.</p>
+          <button type="button" class="btn btn-gold" id="btnAdminLogout">Keluar Mode Admin</button>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="font-size:14.5px;">☁️ Pengaturan Cloudinary (Upload Tanpa Batas ke Semua HP)</h3>
+          <p class="muted" style="margin:0 0 8px;">
+            Selama belum diisi, foto/video tetap bisa di-upload langsung untuk uji coba di HP ini (tersimpan lokal di browser). Setelah diisi, semua kiriman otomatis tersinkron ke seluruh HP pengguna.
+          </p>
+          <label class="fld" for="cldName">Cloudinary Cloud Name</label>
+          <input type="text" id="cldName" placeholder="Contoh: nama-cloud-anda">
+          <label class="fld" for="cldPreset">Upload Preset (Unsigned)</label>
+          <input type="text" id="cldPreset" placeholder="Contoh: tnakj_upload">
+          <label class="fld" for="newAdminPin">Ganti PIN Admin (opsional)</label>
+          <input type="password" id="newAdminPin" inputmode="numeric" placeholder="Kosongkan jika tidak ingin mengubah">
+          <button type="button" class="btn btn-navy btn-block" id="btnSaveSettings" style="margin-top:12px;">Simpan Pengaturan</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MODAL UPLOAD FOTO / VIDEO ===== -->
+  <div class="modal-bg" id="uploadModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);font-size:16px;">Upload Foto / Video Kegiatan</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseUpload">✕</button>
+      </div>
+      <label class="fld" for="upFile">Pilih Foto atau Video dari Galeri</label>
+      <input type="file" id="upFile" accept="image/*,video/*" style="padding:8px 0;">
+      <div id="upPreviewWrap" style="margin-top:8px;display:none;"></div>
+
+      <label class="fld" for="upTitle">Judul Kegiatan</label>
+      <input type="text" id="upTitle" placeholder="Contoh: Pengajian &amp; Dzikir Akbar">
+
+      <label class="fld" for="upDesc">Keterangan / Deskripsi</label>
+      <textarea id="upDesc" placeholder="Tulis lokasi, waktu, atau keterangan singkat kegiatan..."></textarea>
+
+      <div class="progress-bar" id="upProgress"><div class="progress-fill" id="upProgressFill"></div></div>
+      <div id="upStatus" class="muted" style="margin-top:6px;"></div>
+
+      <button type="button" class="btn btn-gold btn-block" id="btnSubmitUpload" style="margin-top:14px;">Terbitkan ke Beranda</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL TAMBAH / EDIT PENGURUS ===== -->
+  <div class="modal-bg" id="orgModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);font-size:16px;" id="orgModalTitle">Tambah Pengurus</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseOrgModal">✕</button>
+      </div>
+      <input type="hidden" id="orgEditId">
+      <label class="fld" for="orgRole">Jabatan</label>
+      <input type="text" id="orgRole" placeholder="Contoh: Ketua Umum / Pembina / Sekretaris">
+      <label class="fld" for="orgName">Nama Lengkap</label>
+      <input type="text" id="orgName" placeholder="Masukkan nama pengurus">
+      <label class="fld" for="orgNote">Periode / Keterangan (opsional)</label>
+      <input type="text" id="orgNote" placeholder="Contoh: Masa Khidmat 2025–2030">
+      <button type="button" class="btn btn-navy btn-block" id="btnSaveOrg" style="margin-top:14px;">Simpan Data Pengurus</button>
+    </div>
+  </div>
+
+  <!-- ===== LIGHTBOX FOTO ===== -->
+  <div class="modal-bg" id="lightboxModal" style="cursor:pointer;">
+    <img id="lightboxImg" class="lightbox-img" alt="Pratinjau Foto">
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+// =========================================================================
+// KONFIGURASI MANDIRI (100% TERPISAH DARI TOKO MODERN)
+// Isi bagian Firebase di bawah ini nanti setelah project Firebase baru dibuat.
+// =========================================================================
+const TNAKJ_FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+// Penyimpanan lokal (agar fitur langsung bisa diuji coba di HP sebelum cloud dipasang)
+const LS_KEYS = {
+  feed: "tnakj_feed_v1",
+  org: "tnakj_org_v1",
+  settings: "tnakj_settings_v1",
+  pin: "tnakj_admin_pin_v1",
+  adminActive: "tnakj_admin_session_v1"
+};
+
+const DEFAULT_ORG = [
+  { id: "org-1", role: "Pembina / Mursyid", name: "Isi Nama Pembina", note: "Silakan ubah melalui Panel Admin" },
+  { id: "org-2", role: "Ketua Umum", name: "Isi Nama Ketua", note: "Masa Khidmat berjalan" },
+  { id: "org-3", role: "Sekretaris", name: "Isi Nama Sekretaris", note: "Administrasi & dokumentasi" },
+  { id: "org-4", role: "Bendahara", name: "Isi Nama Bendahara", note: "Pengelolaan keuangan yayasan" }
+];
+
+const PAGE_TITLES = {
+  home: "Beranda Kegiatan",
+  pengurus: "Susunan Kepengurusan",
+  katalog: "Produk & Layanan Digital",
+  ppob: "Transaksi Harian (PPOB)",
+  afiliasi: "Program Afiliasi & Rekanan",
+  donasi: "Info Pembayaran & QRIS",
+  admin: "Panel Admin & Pengaturan"
+};
+
+let currentFilter = "all";
+let isAdmin = sessionStorage.getItem(LS_KEYS.adminActive) === "1";
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function getJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function setJSON(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+function getSettings() {
+  return getJSON(LS_KEYS.settings, { cloudName: "", uploadPreset: "" });
+}
+
+function getAdminPin() {
+  return localStorage.getItem(LS_KEYS.pin) || "123456";
+}
+
+function formatDate(iso) {
+  try {
+    return new Date(iso).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  } catch (e) {
+    return "";
+  }
+}
+
+// ===== INDEXEDDB UNTUK FALLBACK FILE BESAR (FOTO/VIDEO LOKAL) =====
+function openMediaDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("tnakj_media_db", 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains("files")) {
+        req.result.createObjectStore("files", { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveLocalBlob(id, blob) {
+  const db = await openMediaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("files", "readwrite");
+    tx.objectStore("files").put({ id, blob });
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function getLocalBlob(id) {
+  const db = await openMediaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("files", "readonly");
+    const req = tx.objectStore("files").get(id);
+    req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function deleteLocalBlob(id) {
+  const db = await openMediaDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction("files", "readwrite");
+    tx.objectStore("files").delete(id);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+  });
+}
+
+// ===== NAVIGASI DRAWER (TITIK TIGA) =====
+const drawer = document.getElementById("mainDrawer");
+const backdrop = document.getElementById("drawerBackdrop");
+
+function openDrawer() {
+  drawer.classList.add("open");
+  backdrop.classList.add("open");
+}
+function closeDrawer() {
+  drawer.classList.remove("open");
+  backdrop.classList.remove("open");
+}
+
+document.getElementById("btnOpenDrawer").onclick = openDrawer;
+document.getElementById("btnCloseDrawer").onclick = closeDrawer;
+backdrop.onclick = closeDrawer;
+
+function goToPage(page) {
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+  const target = document.getElementById("page-" + page);
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === page);
+  });
+  document.getElementById("topbarPageTitle").textContent = PAGE_TITLES[page] || "Beranda";
+  closeDrawer();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (page === "pengurus") renderOrg();
+  if (page === "home") renderFeed();
+}
+
+document.querySelectorAll(".nav-item").forEach(btn => {
+  btn.onclick = () => goToPage(btn.dataset.page);
+});
+
+// ===== RENDER ADMIN STATE =====
+function syncAdminUI() {
+  document.getElementById("adminStatusChip").classList.toggle("show", isAdmin);
+  document.getElementById("adminLoginCard").style.display = isAdmin ? "none" : "block";
+  document.getElementById("adminPanelContent").style.display = isAdmin ? "block" : "none";
+  document.getElementById("orgAdminBar").style.display = isAdmin ? "block" : "none";
+  if (isAdmin) {
+    const s = getSettings();
+    document.getElementById("cldName").value = s.cloudName || "";
+    document.getElementById("cldPreset").value = s.uploadPreset || "";
+  }
+  renderOrg();
+  renderFeed();
+}
+
+document.getElementById("btnAdminLogin").onclick = () => {
+  const pin = document.getElementById("adminPinInput").value.trim();
+  if (pin === getAdminPin()) {
+    isAdmin = true;
+    sessionStorage.setItem(LS_KEYS.adminActive, "1");
+    document.getElementById("adminPinInput").value = "";
+    syncAdminUI();
+    showToast("Berhasil masuk Mode Admin");
+  } else {
+    showToast("PIN Admin salah");
+  }
+};
+
+document.getElementById("btnAdminLogout").onclick = () => {
+  isAdmin = false;
+  sessionStorage.removeItem(LS_KEYS.adminActive);
+  syncAdminUI();
+  showToast("Keluar dari Mode Admin");
+};
+
+document.getElementById("btnSaveSettings").onclick = () => {
+  const cloudName = document.getElementById("cldName").value.trim();
+  const uploadPreset = document.getElementById("cldPreset").value.trim();
+  const newPin = document.getElementById("newAdminPin").value.trim();
+  setJSON(LS_KEYS.settings, { cloudName, uploadPreset });
+  if (newPin.length >= 4) {
+    localStorage.setItem(LS_KEYS.pin, newPin);
+    document.getElementById("newAdminPin").value = "";
+  }
+  showToast("Pengaturan berhasil disimpan");
+};
+
+// ===== RENDER FEED FOTO & VIDEO =====
+async function renderFeed() {
+  const wrap = document.getElementById("feedList");
+  const all = getJSON(LS_KEYS.feed, []);
+  const items = currentFilter === "all" ? all : all.filter(x => x.type === currentFilter);
+
+  if (!items.length) {
+    wrap.innerHTML = `<div class="card empty-state">Belum ada kiriman ${currentFilter === "all" ? "foto atau video" : currentFilter} kegiatan.<br>Ketuk tombol <b>Upload Foto / Video dari Galeri</b> di atas untuk mulai mengisi Beranda.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = items.map(item => `
+    <article class="feed-item" data-id="${esc(item.id)}">
+      <div id="media-${esc(item.id)}"></div>
+      <div class="feed-body">
+        <div class="feed-meta">
+          <span class="badge ${item.type === "video" ? "badge-gold" : ""}">${item.type === "video" ? "VIDEO KEGIATAN" : "FOTO KEGIATAN"}</span>
+          <span class="muted" style="font-size:11.5px;">${esc(formatDate(item.createdAt))}</span>
+        </div>
+        <h3 class="feed-title">${esc(item.title || "Dokumentasi Kegiatan")}</h3>
+        ${item.desc ? `<p class="feed-desc">${esc(item.desc)}</p>` : ""}
+        ${isAdmin ? `
+          <div class="feed-actions">
+            <button type="button" class="btn btn-danger" onclick="deleteFeedItem('${esc(item.id)}')">Hapus</button>
+          </div>` : ""}
+      </div>
+    </article>
+  `).join("");
+
+  for (const item of items) {
+    const holder = document.getElementById("media-" + item.id);
+    if (!holder) continue;
+    let src = item.url || "";
+    if (!src && item.localId) {
+      try {
+        const blob = await getLocalBlob(item.localId);
+        if (blob) src = URL.createObjectURL(blob);
+      } catch (e) {}
+    }
+    if (!src) continue;
+    if (item.type === "video") {
+      const v = document.createElement("video");
+      v.src = src;
+      v.controls = true;
+      v.playsInline = true;
+      v.preload = "metadata";
+      v.className = "feed-media";
+      holder.appendChild(v);
+    } else {
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = item.title || "Foto Kegiatan";
+      img.className = "feed-media";
+      img.onclick = () => openLightbox(src);
+      holder.appendChild(img);
+    }
+  }
+}
+
+window.deleteFeedItem = async function(id) {
+  if (!confirm("Hapus kiriman kegiatan ini?")) return;
+  const all = getJSON(LS_KEYS.feed, []);
+  const target = all.find(x => x.id === id);
+  if (target && target.localId) await deleteLocalBlob(target.localId);
+  setJSON(LS_KEYS.feed, all.filter(x => x.id !== id));
+  renderFeed();
+  showToast("Kiriman dihapus");
+};
+
+document.querySelectorAll(".filter-pill").forEach(btn => {
+  btn.onclick = () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll(".filter-pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderFeed();
+  };
+});
+
+// ===== MODAL UPLOAD FOTO/VIDEO =====
+const uploadModal = document.getElementById("uploadModal");
+const upFile = document.getElementById("upFile");
+const upPreviewWrap = document.getElementById("upPreviewWrap");
+const upProgress = document.getElementById("upProgress");
+const upProgressFill = document.getElementById("upProgressFill");
+const upStatus = document.getElementById("upStatus");
+
+document.getElementById("btnOpenUpload").onclick = () => {
+  upFile.value = "";
+  upPreviewWrap.style.display = "none";
+  upPreviewWrap.innerHTML = "";
+  document.getElementById("upTitle").value = "";
+  document.getElementById("upDesc").value = "";
+  upProgress.style.display = "none";
+  upProgressFill.style.width = "0%";
+  upStatus.textContent = "";
+  uploadModal.classList.add("open");
+};
+document.getElementById("btnCloseUpload").onclick = () => uploadModal.classList.remove("open");
+
+upFile.onchange = () => {
+  const f = upFile.files && upFile.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  upPreviewWrap.style.display = "block";
+  if (f.type.startsWith("video/")) {
+    upPreviewWrap.innerHTML = `<video src="${url}" controls playsinline style="width:100%;max-height:220px;border-radius:10px;background:#000;"></video>`;
+  } else {
+    upPreviewWrap.innerHTML = `<img src="${url}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;">`;
+  }
+};
+
+function uploadToCloudinary(file, settings) {
+  return new Promise((resolve, reject) => {
+    const type = file.type.startsWith("video/") ? "video" : "image";
+    const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(settings.cloudName)}/${type}/upload`;
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("upload_preset", settings.uploadPreset);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", endpoint, true);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        upProgressFill.style.width = pct + "%";
+        upStatus.textContent = `Mengunggah ke cloud... ${pct}%`;
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const data = JSON.parse(xhr.responseText);
+          resolve(data.secure_url || "");
+        } catch (err) {
+          reject(err);
+        }
+      } else {
+        reject(new Error("Upload Cloudinary gagal (" + xhr.status + ")"));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Koneksi upload gagal"));
+    xhr.send(fd);
+  });
+}
+
+document.getElementById("btnSubmitUpload").onclick = async () => {
+  const f = upFile.files && upFile.files[0];
+  if (!f) { showToast("Pilih foto atau video dulu"); return; }
+  const title = document.getElementById("upTitle").value.trim() || "Dokumentasi Kegiatan";
+  const desc = document.getElementById("upDesc").value.trim();
+  const type = f.type.startsWith("video/") ? "video" : "foto";
+  const btn = document.getElementById("btnSubmitUpload");
+  btn.disabled = true;
+  upProgress.style.display = "block";
+  upProgressFill.style.width = "10%";
+
+  try {
+    const settings = getSettings();
+    let cloudUrl = "";
+    let localId = "";
+
+    if (settings.cloudName && settings.uploadPreset) {
+      cloudUrl = await uploadToCloudinary(f, settings);
+    } else {
+      upStatus.textContent = "Menyimpan file ke galeri lokal HP...";
+      localId = "loc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      await saveLocalBlob(localId, f);
+      upProgressFill.style.width = "100%";
+    }
+
+    const all = getJSON(LS_KEYS.feed, []);
+    all.unshift({
+      id: "post_" + Date.now(),
+      type,
+      title,
+      desc,
+      url: cloudUrl,
+      localId,
+      createdAt: new Date().toISOString()
+    });
+    setJSON(LS_KEYS.feed, all);
+    uploadModal.classList.remove("open");
+    currentFilter = "all";
+    document.querySelectorAll(".filter-pill").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+    renderFeed();
+    showToast(cloudUrl ? "Berhasil di-upload ke Beranda!" : "Tersimpan di HP (isi Cloudinary di Panel Admin agar sinkron ke semua HP)");
+  } catch (e) {
+    upStatus.textContent = "Gagal: " + (e.message || e);
+    showToast("Upload gagal");
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// ===== SUSUNAN KEPENGURUSAN =====
+function getOrgList() {
+  const saved = getJSON(LS_KEYS.org, null);
+  if (Array.isArray(saved) && saved.length) return saved;
+  return DEFAULT_ORG;
+}
+
+function renderOrg() {
+  const list = getOrgList();
+  const wrap = document.getElementById("orgList");
+  if (!list.length) {
+    wrap.innerHTML = `<div class="card empty-state">Belum ada data pengurus.</div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(p => {
+    const initial = (String(p.name || "P").trim()[0] || "P").toUpperCase();
+    return `
+      <div class="org-card">
+        <div class="org-avatar">${esc(initial)}</div>
+        <div class="org-info">
+          <div class="org-role">${esc(p.role)}</div>
+          <div class="org-name">${esc(p.name)}</div>
+          ${p.note ? `<div class="org-note">${esc(p.note)}</div>` : ""}
+        </div>
+        ${isAdmin ? `
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="editOrg('${esc(p.id)}')">Edit</button>
+            <button type="button" class="btn btn-danger" onclick="deleteOrg('${esc(p.id)}')">Hapus</button>
+          </div>` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+const orgModal = document.getElementById("orgModal");
+document.getElementById("btnOpenAddOrg").onclick = () => {
+  document.getElementById("orgModalTitle").textContent = "Tambah Pengurus";
+  document.getElementById("orgEditId").value = "";
+  document.getElementById("orgRole").value = "";
+  document.getElementById("orgName").value = "";
+  document.getElementById("orgNote").value = "";
+  orgModal.classList.add("open");
+};
+document.getElementById("btnCloseOrgModal").onclick = () => orgModal.classList.remove("open");
+
+window.editOrg = function(id) {
+  const item = getOrgList().find(x => x.id === id);
+  if (!item) return;
+  document.getElementById("orgModalTitle").textContent = "Edit Pengurus";
+  document.getElementById("orgEditId").value = item.id;
+  document.getElementById("orgRole").value = item.role || "";
+  document.getElementById("orgName").value = item.name || "";
+  document.getElementById("orgNote").value = item.note || "";
+  orgModal.classList.add("open");
+};
+
+window.deleteOrg = function(id) {
+  if (!confirm("Hapus pengurus ini?")) return;
+  setJSON(LS_KEYS.org, getOrgList().filter(x => x.id !== id));
+  renderOrg();
+  showToast("Data pengurus dihapus");
+};
+
+document.getElementById("btnSaveOrg").onclick = () => {
+  const id = document.getElementById("orgEditId").value;
+  const role = document.getElementById("orgRole").value.trim();
+  const name = document.getElementById("orgName").value.trim();
+  const note = document.getElementById("orgNote").value.trim();
+  if (!role || !name) { showToast("Jabatan dan nama wajib diisi"); return; }
+
+  const list = getOrgList().slice();
+  if (id) {
+    const idx = list.findIndex(x => x.id === id);
+    if (idx >= 0) list[idx] = { id, role, name, note };
+  } else {
+    list.push({ id: "org_" + Date.now(), role, name, note });
+  }
+  setJSON(LS_KEYS.org, list);
+  orgModal.classList.remove("open");
+  renderOrg();
+  showToast("Data pengurus disimpan");
+};
+
+// ===== LIGHTBOX =====
+const lightbox = document.getElementById("lightboxModal");
+const lightboxImg = document.getElementById("lightboxImg");
+function openLightbox(src) {
+  lightboxImg.src = src;
+  lightbox.classList.add("open");
+}
+lightbox.onclick = () => lightbox.classList.remove("open");
+
+// ===== INIT =====
+syncAdminUI();
+</script>
+</body>
+</html>
