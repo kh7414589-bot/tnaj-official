@@ -707,6 +707,79 @@
   .summary-num { font-size: 17px; font-weight: 900; color: var(--navy); }
   .summary-lbl { font-size: 10.5px; font-weight: 700; color: #475569; }
 
+
+  /* ===== RUMAH SULUK & QR SCANNER ===== */
+  .suluk-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 13px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(11,29,69,0.05);
+  }
+  .suluk-price {
+    display: inline-block;
+    background: linear-gradient(135deg, #0b1d45, #173473);
+    color: var(--gold-bright);
+    font-weight: 900;
+    font-size: 13px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--gold);
+  }
+  .qr-box {
+    text-align: center;
+    background: #f8fafc;
+    border: 2px dashed var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+  }
+  .qr-box img {
+    max-width: 220px;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+  #qrReaderWrap {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0f172a;
+    margin-top: 8px;
+    display: none;
+  }
+  .st-pending { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .st-acc { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+  .st-batal { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
+  .suluk-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .suluk-tab {
+    flex: 1;
+    min-width: 90px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--navy);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .suluk-tab.active {
+    background: var(--navy);
+    color: var(--gold-bright);
+    border-color: var(--gold);
+  }
+
 </style>
 </head>
 <body>
@@ -742,6 +815,7 @@
       <button type="button" class="nav-item" data-page="jamaah">👥 Data Jamaah &amp; Kholifah</button>
       <button type="button" class="nav-item" data-page="profil">🪪 Profil Saya &amp; Status</button>
       <button type="button" class="nav-item" data-page="pengurus">🏛️ Susunan Kepengurusan</button>
+      <button type="button" class="nav-item" data-page="suluk">🕌 Rumah Suluk</button>
       <div class="nav-sep"></div>
       <button type="button" class="nav-item" data-page="katalog">🛍️ Produk &amp; Layanan Digital</button>
       <button type="button" class="nav-item" data-page="ppob">📱 Transaksi Harian (PPOB)</button>
@@ -857,6 +931,60 @@
     <!-- HALAMAN: PROFIL SAYA & NAIK KHOLIFAH -->
     <section class="page" id="page-profil">
       <div class="card card-gold" id="myProfileCard"></div>
+    </section>
+
+        <!-- HALAMAN: RUMAH SULUK (SCAN BARCODE, PANITIA & REKAP) -->
+    <section class="page" id="page-suluk">
+      <div class="card card-gold">
+        <h1 class="section-title">🕌 Rumah Suluk TNAJ</h1>
+        <p class="muted" style="margin:0 0 10px;">
+          Pendaftaran peserta suluk melalui <b>Scan Barcode</b> dari Panitia Suluk setempat. Data otomatis terekap ke <b>Admin Pusat</b> &amp; <b>Mursyid</b>.
+        </p>
+        <div class="suluk-tabs" id="sulukTabBar">
+          <button type="button" class="suluk-tab active" data-stab="peserta">📷 Scan &amp; Daftar</button>
+          <button type="button" class="suluk-tab" data-stab="panitia" id="tabSulukPanitia">🛠️ Panitia Suluk</button>
+          <button type="button" class="suluk-tab" data-stab="rekap" id="tabSulukRekap">📊 Rekap Pusat</button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: JAMAAH SCAN BARCODE & RIWAYAT -->
+      <div id="sulukPanePeserta">
+        <div class="card">
+          <h3 class="section-title" style="font-size:14.5px;">📷 Scan Barcode Rumah Suluk</h3>
+          <p class="muted" style="margin:0 0 8px;">Arahkan kamera ke barcode yang diberikan Panitia Suluk setempat untuk melihat biaya dan mendaftar.</p>
+          <button type="button" class="btn btn-gold btn-block" id="btnStartQrScan">📷 Mulai Scan Barcode Suluk</button>
+          <button type="button" class="btn btn-danger" id="btnStopQrScan" style="display:none;width:100%;margin-top:8px;">✕ Tutup Kamera</button>
+          <div id="qrReaderWrap"><div id="qrReader" style="width:100%;"></div></div>
+
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
+            <label class="fld" for="manualSulukCode">Atau ketik Kode Barcode Rumah Suluk</label>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <input type="text" id="manualSulukCode" placeholder="Contoh: TNAJ-SULUK:..." style="flex:1;margin:0;">
+              <button type="button" class="btn btn-navy" id="btnCheckSulukCode">Cek</button>
+            </div>
+          </div>
+
+          <div id="scannedSulukPreview" style="display:none;margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="font-size:14.5px;">📋 Status Pendaftaran Suluk Saya</h3>
+          <div id="mySulukList"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: PANITIA SULUK & SUPER ADMIN -->
+      <div id="sulukPanePanitia" style="display:none;">
+        <div id="sulukSuperAdminBar" style="display:none;margin-bottom:10px;">
+          <button type="button" class="btn btn-gold btn-block" id="btnOpenAddRumahSuluk">➕ Buat Rumah Suluk Baru (Super Admin)</button>
+        </div>
+        <div id="sulukPanitiaList"></div>
+      </div>
+
+      <!-- SUB-TAB 3: REKAPITULASI ADMIN PUSAT, MURSYID & SUPER ADMIN -->
+      <div id="sulukPaneRekap" style="display:none;">
+        <div id="sulukRekapContent"></div>
+      </div>
     </section>
 
     <!-- HALAMAN: KATALOG (SIAP DISAMBUNG) -->
@@ -1103,6 +1231,8 @@
           <input type="text" id="regKaji" placeholder="Contoh: Ismu Dzat (Dzikir 5000x)">
         </div>
 
+        <label class="fld" for="regAccessCode">Buat Kode Akses Pribadi (default: 1234)</label>
+        <input type="text" id="regAccessCode" inputmode="numeric" value="1234" placeholder="Contoh: 1234 (dipakai juga bila jadi Panitia Suluk)">
         <div id="regStatusMsg" class="muted" style="margin-top:8px;font-weight:700;color:#b45309;"></div>
         <button type="button" class="btn btn-gold btn-block" id="btnSubmitRegister" style="margin-top:12px;">Simpan &amp; Masuk Beranda</button>
       </div>
@@ -1297,8 +1427,86 @@
     </div>
   </div>
 
+    <!-- ===== MODAL BUAT / EDIT RUMAH SULUK (SUPER ADMIN) ===== -->
+  <div class="modal-bg" id="rumahSulukModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);font-size:16px;" id="rsModalTitle">Buat Rumah Suluk</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseRsModal">✕</button>
+      </div>
+      <input type="hidden" id="rsEditId">
+      <label class="fld" for="rsName">Nama Rumah Suluk *</label>
+      <input type="text" id="rsName" placeholder="Contoh: Rumah Suluk Bandar Tinggi">
+      <label class="fld" for="rsLocation">Alamat / Lokasi *</label>
+      <input type="text" id="rsLocation" placeholder="Contoh: Bandar Tinggi, Simalungun, Sumut">
+      <label class="fld" for="rsPrice">Biaya Suluk (Rp) — dapat diubah Panitia setempat</label>
+      <input type="number" id="rsPrice" inputmode="numeric" placeholder="Contoh: 150000" value="0">
+      <label class="fld" for="rsSchedule">Jadwal / Keterangan (opsional)</label>
+      <input type="text" id="rsSchedule" placeholder="Contoh: Suluk 10 Hari • Gelombang Ramadhan">
+            <div style="margin-top:10px;padding:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;">
+        <div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:6px;">📍 Penguncian GPS Scan Barcode (Default: 1 Meter)</div>
+        <button type="button" class="btn btn-navy btn-block" id="btnCaptureRsGps" style="padding:8px;font-size:12px;background:#15803d;">📍 Ambil Titik GPS Lokasi Ini</button>
+        <div class="grid-2" style="margin-top:6px;">
+          <div>
+            <label class="fld" for="rsLat" style="margin-top:4px;">Latitude</label>
+            <input type="text" id="rsLat" placeholder="Contoh: 3.123456">
+          </div>
+          <div>
+            <label class="fld" for="rsLng" style="margin-top:4px;">Longitude</label>
+            <input type="text" id="rsLng" placeholder="Contoh: 99.123456">
+          </div>
+        </div>
+        <label class="fld" for="rsRadius" style="margin-top:4px;">Radius Maksimal Scan (meter)</label>
+        <input type="number" id="rsRadius" inputmode="decimal" step="0.5" min="1" value="1" placeholder="1">
+        <div id="rsGpsStatus" class="muted" style="font-size:11px;margin-top:4px;"></div>
+      </div>
+<button type="button" class="btn btn-gold btn-block" id="btnSaveRumahSuluk" style="margin-top:14px;">Simpan Rumah Suluk</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DAFTARKAN PANITIA SULUK ===== -->
+  <div class="modal-bg" id="panitiaSulukModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);font-size:16px;">Tambah Panitia Suluk</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnClosePanitiaModal">✕</button>
+      </div>
+      <input type="hidden" id="psSulukId">
+      <p class="muted" style="margin:0 0 8px;font-size:12px;">
+        Bisa ambil langsung dari daftar anggota terdaftar. Kode akses panitia otomatis mengikuti <b>kode akses pribadi jamaah</b> (default: 1234).
+      </p>
+      <label class="fld" for="psMemberPick">Pilih dari Jamaah / Kholifah Terdaftar (opsional)</label>
+      <select id="psMemberPick" class="select-fld">
+        <option value="">-- Ketik Manual di Bawah --</option>
+      </select>
+      <label class="fld" for="psName">Nama Panitia *</label>
+      <input type="text" id="psName" placeholder="Nama lengkap panitia">
+      <label class="fld" for="psPhone">Nomor HP Panitia *</label>
+      <input type="tel" id="psPhone" inputmode="tel" placeholder="Contoh: 081234567890">
+      <label class="fld" for="psRole">Jabatan Panitia (opsional)</label>
+      <input type="text" id="psRole" placeholder="Contoh: Ketua Panitia / Bendahara Suluk">
+      <button type="button" class="btn btn-navy btn-block" id="btnSavePanitiaSuluk" style="margin-top:14px;">Simpan Panitia Suluk</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL ALASAN BATAL PESERTA SULUK ===== -->
+  <div class="modal-bg" id="sulukCancelModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:#b91c1c;font-size:16px;">❌ Batalkan Pendaftaran Suluk</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" id="btnCloseCancelModal">✕</button>
+      </div>
+      <input type="hidden" id="cancelRegId">
+      <p class="muted" style="margin:0 0 8px;font-size:12px;">Wajib tulis alasan pembatalan agar tercatat di rekap jamaah, Admin Pusat, dan Mursyid.</p>
+      <label class="fld" for="cancelReasonInput">Alasan Pembatalan *</label>
+      <textarea id="cancelReasonInput" placeholder="Contoh: Kuota gelombang penuh / berkas belum lengkap / biaya belum lunas..."></textarea>
+      <button type="button" class="btn btn-danger" id="btnConfirmCancelSuluk" style="width:100%;margin-top:12px;padding:11px;font-size:13px;">Konfirmasi Batal</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -1334,6 +1542,10 @@ var _gateAdminBypass = false;
 var orgFilter = "all";
 var currentOrgSessionId = sessionStorage.getItem("tnaj_org_session_id_v1") || "";
 var currentOrgSessionTier = sessionStorage.getItem("tnaj_org_session_tier_v1") || "";
+var cloudSulukHouses = [];
+var cloudSulukRegs = [];
+var currentSulukTab = "peserta";
+var html5QrInstance = null;
 let isSuperAdmin = sessionStorage.getItem("tnaj_super_session_v1") === "1";
 try {
   if (window.firebase && TNAJ_FIREBASE_CONFIG.projectId) {
@@ -1365,6 +1577,7 @@ const PAGE_TITLES = {
   jamaah: "Data Jamaah & Kholifah",
   profil: "Profil Saya & Status",
   pengurus: "Susunan Kepengurusan",
+  suluk: "Rumah Suluk",
   katalog: "Produk & Layanan Digital",
   ppob: "Transaksi Harian (PPOB)",
   afiliasi: "Program Afiliasi & Rekanan",
@@ -1508,6 +1721,7 @@ function goToPage(page) {
   closeDrawer();
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (page === "pengurus") renderOrg();
+  if (page === "suluk") renderSulukPage();
   if (page === "home") { renderFeed(); syncInstallBanner(); }
   if (page === "jamaah") renderMembers();
   if (page === "profil") renderMyProfile();
@@ -2525,6 +2739,7 @@ document.getElementById("btnSubmitRegister").onclick = async () => {
       noKholifah: status === "kholifah" ? noKholifah : "",
       tahunSM: (status === "kholifah" || status === "syarifah") ? tahunSM : "",
       kaji: status === "jamaah" ? kaji : "",
+      accessCode: (document.getElementById("regAccessCode")?.value.trim().length >= 4 ? document.getElementById("regAccessCode").value.trim() : "1234"),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -2726,6 +2941,7 @@ function renderMyProfile() {
     </div>
     ${upgradeBtn}
     ${baiatBtn}
+    <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;border:1.5px solid var(--navy);color:var(--navy);font-weight:800;" onclick="changeMemberAccessCode()">🔑 Ubah Kode Akses Pribadi</button>
     <button type="button" class="btn btn-navy btn-block" style="margin-top:8px;" onclick="openEditMemberModal('${esc(m.id)}')">✏️ Edit Data / Foto Profil</button>
     <button type="button" class="btn" style="margin-top:8px;width:100%;background:#fee2e2;color:#b91c1c;font-weight:800;" onclick="logoutMember()">🚪 Keluar (Logout)</button>
   `;
@@ -3032,6 +3248,683 @@ if (_btnShareAdminWA) {
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
   };
 }
+
+
+// =========================================================================
+// MODUL RUMAH SULUK: SUPER ADMIN, PANITIA, QR SCAN, ACC/BATAL, REKAP
+// =========================================================================
+const SULUK_KEYS = {
+  houses: "tnaj_suluk_houses_v1",
+  regs: "tnaj_suluk_regs_v1"
+};
+
+function getSulukHouses() {
+  const local = getJSON(SULUK_KEYS.houses, []);
+  const map = new Map();
+  local.forEach(h => { if (h && h.id) map.set(h.id, h); });
+  cloudSulukHouses.forEach(h => { if (h && h.id) map.set(h.id, h); });
+  return Array.from(map.values()).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
+}
+
+function getSulukRegs() {
+  const local = getJSON(SULUK_KEYS.regs, []);
+  const map = new Map();
+  local.forEach(r => { if (r && r.id) map.set(r.id, r); });
+  cloudSulukRegs.forEach(r => { if (r && r.id) map.set(r.id, r); });
+  return Array.from(map.values()).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+}
+
+function saveSulukHouse(h) {
+  const local = getJSON(SULUK_KEYS.houses, []);
+  const idx = local.findIndex(x => x.id === h.id);
+  if (idx >= 0) local[idx] = h; else local.push(h);
+  setJSON(SULUK_KEYS.houses, local);
+  if (tnajDb) return tnajDb.collection("tnaj_suluk_houses").doc(h.id).set(h, { merge: true });
+  return Promise.resolve();
+}
+
+function deleteSulukHouse(id) {
+  const local = getJSON(SULUK_KEYS.houses, []).filter(x => x.id !== id);
+  setJSON(SULUK_KEYS.houses, local);
+  if (tnajDb) return tnajDb.collection("tnaj_suluk_houses").doc(id).delete();
+  return Promise.resolve();
+}
+
+function saveSulukReg(r) {
+  const local = getJSON(SULUK_KEYS.regs, []);
+  const idx = local.findIndex(x => x.id === r.id);
+  if (idx >= 0) local[idx] = r; else local.push(r);
+  setJSON(SULUK_KEYS.regs, local);
+  if (tnajDb) return tnajDb.collection("tnaj_suluk_regs").doc(r.id).set(r, { merge: true });
+  return Promise.resolve();
+}
+
+function formatRupiah(n) {
+  const num = Number(n || 0);
+  if (!Number.isFinite(num) || num <= 0) return "Gratis / Belum ditentukan";
+  return "Rp " + num.toLocaleString("id-ID");
+}
+
+function isUserMursyid() {
+  if (!currentOrgSessionId) return false;
+  const p = getOrgList().find(x => x.id === currentOrgSessionId);
+  return !!(p && /mursyid/i.test(String(p.role || "")));
+}
+
+function canViewSulukRekap() {
+  return isSuperAdmin || isAdminPusat() || isUserMursyid();
+}
+
+function getManagedSulukHouses() {
+  const houses = getSulukHouses();
+  if (isSuperAdmin || isAdminPusat()) return houses;
+  const phoneNorm = currentMember ? normalizePhone(currentMember.phone) : "";
+  if (!phoneNorm) return [];
+  return houses.filter(h => (Array.isArray(h.committee) ? h.committee : []).some(c => normalizePhone(c.phone) === phoneNorm));
+}
+
+// Change member's own access code from Profil Saya
+window.changeMemberAccessCode = async function() {
+  if (!currentMember) return;
+  const baru = prompt("Masukkan Kode Akses Pribadi baru (minimal 4 angka/karakter).\nKode ini dipakai juga saat login sebagai Panitia Suluk:", "");
+  if (baru === null) return;
+  const clean = baru.trim();
+  if (clean.length < 4) { showToast("Kode akses minimal 4 karakter/angka"); return; }
+  const updated = Object.assign({}, currentMember, { accessCode: clean, updatedAt: new Date().toISOString() });
+  await saveMemberRecord(updated);
+  currentMember = updated;
+  showToast("Kode akses pribadi berhasil diubah!");
+};
+
+// Sub-tabs switching
+document.querySelectorAll("#sulukTabBar .suluk-tab").forEach(btn => {
+  btn.onclick = () => {
+    currentSulukTab = btn.dataset.stab;
+    document.querySelectorAll("#sulukTabBar .suluk-tab").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("sulukPanePeserta").style.display = currentSulukTab === "peserta" ? "block" : "none";
+    document.getElementById("sulukPanePanitia").style.display = currentSulukTab === "panitia" ? "block" : "none";
+    document.getElementById("sulukPaneRekap").style.display = currentSulukTab === "rekap" ? "block" : "none";
+    if (currentSulukTab !== "peserta") stopQrScanner();
+    renderSulukPage();
+  };
+});
+
+function renderSulukPage() {
+  const supBar = document.getElementById("sulukSuperAdminBar");
+  if (supBar) supBar.style.display = isSuperAdmin ? "block" : "none";
+  renderMySulukList();
+  renderSulukPanitia();
+  renderSulukRekap();
+}
+
+function renderMySulukList() {
+  const wrap = document.getElementById("mySulukList");
+  if (!wrap) return;
+  if (!currentMember) {
+    wrap.innerHTML = `<div class="empty-state">Anda belum terdaftar sebagai jamaah.<br><button type="button" class="btn btn-gold" style="margin-top:8px;" onclick="_gateAdminBypass=false;syncMemberGate();">Daftar Jamaah Baru</button></div>`;
+    return;
+  }
+  const mine = getSulukRegs().filter(r => r.memberId === currentMember.id || (r.memberPhone && normalizePhone(r.memberPhone) === normalizePhone(currentMember.phone)));
+  if (!mine.length) {
+    wrap.innerHTML = `<div class="empty-state">Belum ada pendaftaran suluk. Scan barcode dari Panitia Suluk setempat untuk mendaftar.</div>`;
+    return;
+  }
+  wrap.innerHTML = mine.map(r => {
+    const stCls = r.status === "acc" ? "st-acc" : (r.status === "batal" ? "st-batal" : "st-pending");
+    const stTxt = r.status === "acc" ? "✅ Disetujui (ACC)" : (r.status === "batal" ? "❌ Dibatalkan" : "⏳ Menunggu ACC Panitia");
+    return `
+      <div class="suluk-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <div class="member-name">${esc(r.sulukName || "Rumah Suluk")}</div>
+            <div class="muted" style="font-size:11.5px;">${esc(r.sulukLocation || "")}</div>
+          </div>
+          <span class="suluk-price">${esc(formatRupiah(r.fee))}</span>
+        </div>
+        <div style="margin-top:6px;">
+          <span class="member-badge ${stCls}">${stTxt}</span>
+          ${r.schedule ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">🗓️ ${esc(r.schedule)}</div>` : ""}
+          ${r.status === "batal" && r.cancelReason ? `<div style="margin-top:6px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:7px;font-size:12px;color:#991b1b;"><b>Alasan Batal:</b> ${esc(r.cancelReason)}</div>` : ""}
+          ${r.status === "acc" && r.approvedBy ? `<div class="muted" style="font-size:11.5px;margin-top:4px;">Di-ACC oleh: <b>${esc(r.approvedBy)}</b></div>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// ===== QR SCANNER (KAMERA HP + INPUT MANUAL) =====
+function stopQrScanner() {
+  const wrap = document.getElementById("qrReaderWrap");
+  const stopBtn = document.getElementById("btnStopQrScan");
+  if (wrap) wrap.style.display = "none";
+  if (stopBtn) stopBtn.style.display = "none";
+  if (html5QrInstance) {
+    html5QrInstance.stop().then(() => { html5QrInstance.clear(); html5QrInstance = null; }).catch(() => { html5QrInstance = null; });
+  }
+}
+
+document.getElementById("btnStopQrScan").onclick = stopQrScanner;
+document.getElementById("btnStartQrScan").onclick = async () => {
+  if (!currentMember) {
+    showToast("Wajib daftar sebagai jamaah dulu lengkap dengan kaji!");
+    _gateAdminBypass = false;
+    syncMemberGate();
+    return;
+  }
+  const wrap = document.getElementById("qrReaderWrap");
+  const stopBtn = document.getElementById("btnStopQrScan");
+  if (typeof Html5Qrcode === "undefined") {
+    showToast("Pemindai kamera sedang memuat, silakan coba lagi atau ketik kode barcode.");
+    return;
+  }
+  wrap.style.display = "block";
+  stopBtn.style.display = "block";
+  try {
+    html5QrInstance = new Html5Qrcode("qrReader");
+    await html5QrInstance.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      (decodedText) => {
+        stopQrScanner();
+        handleScannedSulukCode(decodedText);
+      },
+      () => {}
+    );
+  } catch (e) {
+    console.warn("Camera err:", e);
+    stopQrScanner();
+    showToast("Kamera tidak dapat diakses. Gunakan izin kamera atau ketik kode barcode.");
+  }
+};
+
+document.getElementById("btnCheckSulukCode").onclick = () => {
+  if (!currentMember) {
+    showToast("Wajib daftar sebagai jamaah dulu lengkap dengan kaji!");
+    _gateAdminBypass = false;
+    syncMemberGate();
+    return;
+  }
+  handleScannedSulukCode(document.getElementById("manualSulukCode").value.trim());
+};
+
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getHighAccuracyPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("GPS tidak didukung di perangkat ini"));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve(pos.coords),
+      err => reject(err),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
+}
+
+var _lastSulukGps = null;
+
+async function handleScannedSulukCode(rawText) {
+  const txt = String(rawText || "").trim();
+  const prev = document.getElementById("scannedSulukPreview");
+  if (!txt) { showToast("Kode barcode kosong"); return; }
+  const idMatch = txt.replace(/^TNAJ-SULUK:/i, "").trim();
+  const house = getSulukHouses().find(h => h.id === idMatch || h.code === txt || h.code === idMatch);
+  if (!house) {
+    prev.style.display = "block";
+    prev.innerHTML = `<div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:10px;font-size:12.5px;color:#991b1b;">Barcode Rumah Suluk tidak ditemukan. Pastikan Anda scan barcode resmi dari Panitia Suluk.</div>`;
+    return;
+  }
+
+  const hasGps = (house.lat !== null && house.lat !== undefined && house.lng !== null && house.lng !== undefined && !isNaN(Number(house.lat)) && !isNaN(Number(house.lng)));
+  const maxRadius = Math.max(1, Number(house.gpsRadius || 1));
+  _lastSulukGps = null;
+
+  prev.style.display = "block";
+  prev.innerHTML = `
+    <div style="background:#fffbeb;border:2px solid var(--gold);border-radius:12px;padding:12px;">
+      <div style="font-size:11.5px;font-weight:800;color:#92400e;">✅ BARCODE RUMAH SULUK TERDETEKSI</div>
+      <div style="font-size:16px;font-weight:900;color:var(--navy);margin-top:4px;">${esc(house.name)}</div>
+      <div class="muted" style="font-size:12px;">📍 ${esc(house.location || "-")}</div>
+      ${house.schedule ? `<div class="muted" style="font-size:12px;margin-top:2px;">🗓️ ${esc(house.schedule)}</div>` : ""}
+      <div style="margin:10px 0;">
+        <span style="font-size:12px;color:#334155;">Biaya Suluk: </span>
+        <span class="suluk-price">${esc(formatRupiah(house.fee))}</span>
+      </div>
+      <div id="sulukGpsCheckBox" style="padding:8px;border-radius:8px;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;margin-bottom:8px;">
+        ${hasGps ? "🛰️ Mengecek jarak GPS (maksimal " + maxRadius + " meter)..." : "ℹ️ Titik GPS Rumah Suluk belum dikunci oleh panitia."}
+      </div>
+      <div style="font-size:11.5px;color:#475569;margin-bottom:8px;">
+        Peserta: <b>${esc(currentMember.name)}</b> • Kaji: <b>${esc(currentMember.kaji || currentMember.status)}</b>
+      </div>
+      <button type="button" id="btnConfirmSulukReg" class="btn btn-gold btn-block" ${hasGps ? "disabled" : ""} onclick="submitSulukRegistration('${esc(house.id)}')">Daftar Suluk Sekarang (Menunggu ACC Panitia)</button>
+      ${hasGps ? `<button type="button" class="btn btn-navy btn-block" style="margin-top:6px;padding:8px;font-size:12px;" onclick="handleScannedSulukCode('${esc(txt)}')">🔄 Cek Ulang GPS</button>` : ""}
+    </div>`;
+
+  if (hasGps) {
+    const box = document.getElementById("sulukGpsCheckBox");
+    const regBtn = document.getElementById("btnConfirmSulukReg");
+    try {
+      const c = await getHighAccuracyPosition();
+      const dist = haversineMeters(c.latitude, c.longitude, Number(house.lat), Number(house.lng));
+      _lastSulukGps = { lat: c.latitude, lng: c.longitude, distance: Math.round(dist * 10) / 10, accuracy: Math.round(c.accuracy || 0) };
+      if (dist <= maxRadius) {
+        if (box) {
+          box.style.background = "#dcfce7"; box.style.color = "#166534";
+          box.innerHTML = `✅ <b>Lokasi GPS Sesuai!</b> Jarak Anda: <b>${dist.toFixed(1)} meter</b> (maks. ${maxRadius} m • akurasi ±${Math.round(c.accuracy || 0)} m).`;
+        }
+        if (regBtn) regBtn.disabled = false;
+      } else {
+        if (box) {
+          box.style.background = "#fee2e2"; box.style.color = "#991b1b";
+          box.innerHTML = `❌ <b>Di luar jarak GPS!</b> Jarak Anda: <b>${dist.toFixed(1)} meter</b> (maksimal <b>${maxRadius} meter</b>). Silakan mendekat ke Panitia / Rumah Suluk lalu klik <b>Cek Ulang GPS</b>.`;
+        }
+        if (regBtn) regBtn.disabled = true;
+      }
+    } catch (e) {
+      if (box) {
+        box.style.background = "#fee2e2"; box.style.color = "#991b1b";
+        box.innerHTML = `❌ Gagal membaca GPS. Pastikan <b>Lokasi / GPS HP aktif</b> dan izinkan akses lokasi di browser.`;
+      }
+      if (regBtn) regBtn.disabled = true;
+    }
+  }
+}
+
+window.submitSulukRegistration = async function(houseId) {
+  if (!currentMember) {
+    showToast("Wajib daftar sebagai jamaah terlebih dahulu!");
+    _gateAdminBypass = false;
+    syncMemberGate();
+    return;
+  }
+  const house = getSulukHouses().find(h => h.id === houseId);
+  if (!house) return;
+  const dup = getSulukRegs().find(r => r.sulukId === houseId && r.memberId === currentMember.id && r.status === "pending");
+  if (dup) {
+    showToast("Anda sudah mendaftar di Rumah Suluk ini dan sedang menunggu ACC.");
+    return;
+  }
+  const reg = {
+    id: "sr_" + Date.now(),
+    sulukId: house.id,
+    sulukName: house.name,
+    sulukLocation: house.location || "",
+    schedule: house.schedule || "",
+    fee: Number(house.fee || 0),
+    memberId: currentMember.id,
+    memberName: currentMember.name,
+    memberPhone: currentMember.phone || "",
+    memberPhoneDisplay: currentMember.phoneDisplay || currentMember.phone || "",
+    memberPhoto: currentMember.photoUrl || "",
+    memberAddress: formatAddress(currentMember),
+    memberStatus: currentMember.status || "jamaah",
+    memberNoKholifah: currentMember.noKholifah || "",
+    memberKaji: currentMember.kaji || "",
+    status: "pending",
+    cancelReason: "",
+    approvedBy: "",
+    gpsDistance: _lastSulukGps ? _lastSulukGps.distance : null,
+    gpsLat: _lastSulukGps ? _lastSulukGps.lat : null,
+    gpsLng: _lastSulukGps ? _lastSulukGps.lng : null,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  await saveSulukReg(reg);
+  document.getElementById("scannedSulukPreview").style.display = "none";
+  document.getElementById("manualSulukCode").value = "";
+  renderSulukPage();
+  showToast("Pendaftaran suluk terkirim! Menunggu ACC Panitia Suluk.");
+};
+
+// ===== PANEL PANITIA SULUK =====
+function renderSulukPanitia() {
+  const wrap = document.getElementById("sulukPanitiaList");
+  if (!wrap) return;
+  const managed = getManagedSulukHouses();
+  if (!managed.length) {
+    wrap.innerHTML = isSuperAdmin
+      ? `<div class="card empty-state">Belum ada Rumah Suluk. Klik tombol <b>Buat Rumah Suluk Baru</b> di atas.</div>`
+      : `<div class="card empty-state">Anda belum terdaftar sebagai <b>Panitia Suluk</b>. Hubungi Super Admin / Admin Pusat agar No HP Anda didaftarkan ke Rumah Suluk.</div>`;
+    return;
+  }
+  const allRegs = getSulukRegs();
+  wrap.innerHTML = managed.map(h => {
+    const code = "TNAJ-SULUK:" + h.id;
+    const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=" + encodeURIComponent(code);
+    const committee = Array.isArray(h.committee) ? h.committee : [];
+    const regs = allRegs.filter(r => r.sulukId === h.id);
+    const pendingCnt = regs.filter(r => r.status === "pending").length;
+    const accCnt = regs.filter(r => r.status === "acc").length;
+
+    const committeeHtml = committee.length
+      ? committee.map((c, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid #f1f5f9;">
+          <span><b>${esc(c.name)}</b> ${c.role ? `(${esc(c.role)})` : ""}<br><span class="muted">📱 ${esc(c.phoneDisplay || c.phone)}</span></span>
+          ${(isSuperAdmin || isAdminPusat()) ? `<button type="button" class="btn-sm btn-danger-sm" onclick="removeCommittee('${esc(h.id)}', ${idx})">Hapus</button>` : ""}
+        </div>`).join("")
+      : `<div class="muted" style="font-size:12px;">Belum ada panitia terdaftar.</div>`;
+
+    const regsHtml = regs.length ? regs.map(r => {
+      const stCls = r.status === "acc" ? "st-acc" : (r.status === "batal" ? "st-batal" : "st-pending");
+      const stTxt = r.status === "acc" ? "✅ ACC" : (r.status === "batal" ? "❌ Batal" : "⏳ Menunggu ACC");
+      return `
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+            <div>
+              <b style="color:var(--navy);font-size:13px;">${esc(r.memberName)}</b>
+              <div class="muted" style="font-size:11.5px;">📱 ${esc(r.memberPhoneDisplay || r.memberPhone)} • ${esc(r.memberStatus)}${r.memberNoKholifah ? " #" + esc(r.memberNoKholifah) : ""}</div>
+              <div class="muted" style="font-size:11.5px;">Kaji: <b>${esc(r.memberKaji || "-")}</b></div>
+              <div class="muted" style="font-size:11.5px;">📍 ${esc(r.memberAddress || "-")}</div>
+              <div style="font-size:11.5px;margin-top:3px;">Biaya: <b>${esc(formatRupiah(r.fee))}</b></div>
+              ${r.status === "batal" && r.cancelReason ? `<div style="color:#b91c1c;font-size:11.5px;margin-top:3px;"><b>Alasan batal:</b> ${esc(r.cancelReason)}</div>` : ""}
+            </div>
+            <span class="member-badge ${stCls}">${stTxt}</span>
+          </div>
+          ${r.status === "pending" ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+              <button type="button" class="btn btn-navy" style="padding:7px;font-size:12px;background:#15803d;" onclick="approveSulukReg('${esc(r.id)}')">✅ ACC</button>
+              <button type="button" class="btn btn-danger" style="padding:7px;font-size:12px;" onclick="openCancelSulukModal('${esc(r.id)}')">❌ Batal</button>
+            </div>` : ""}
+        </div>`;
+    }).join("") : `<div class="empty-state" style="padding:12px;">Belum ada peserta yang scan mendaftar.</div>`;
+
+    return `
+      <div class="card card-gold">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <h3 class="section-title" style="margin:0;">${esc(h.name)}</h3>
+            <div class="muted" style="font-size:12px;">📍 ${esc(h.location || "-")}</div>
+            ${h.schedule ? `<div class="muted" style="font-size:12px;">🗓️ ${esc(h.schedule)}</div>` : ""}
+          </div>
+          <span class="suluk-price">${esc(formatRupiah(h.fee))}</span>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn-sm btn-edit-sm" onclick="editRumahSulukPrice('${esc(h.id)}')">💰 Ubah Biaya / GPS</button>
+          <button type="button" class="btn-sm" style="background:#dcfce7;color:#166534;" onclick="quickLockSulukGps('${esc(h.id)}')">📍 Kunci GPS Di Sini</button>
+          ${(isSuperAdmin || isAdminPusat()) ? `<button type="button" class="btn-sm btn-edit-sm" onclick="openAddCommitteeModal('${esc(h.id)}')">➕ Tambah Panitia</button>` : ""}
+          ${isSuperAdmin ? `<button type="button" class="btn-sm btn-danger-sm" onclick="confirmDeleteRumahSuluk('${esc(h.id)}')">Hapus Rumah</button>` : ""}
+        </div>
+
+        <div class="qr-box">
+          <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px;">Barcode Resmi Pendaftaran Peserta</div>
+          <img src="${qrUrl}" alt="QR Code ${esc(h.name)}">
+          <div class="muted" style="font-size:11px;margin-top:6px;word-break:break-all;">Kode: <b>${esc(code)}</b></div>
+          <div class="muted" style="font-size:11px;">Tunjukkan / cetak barcode ini agar jamaah scan untuk mendaftar suluk.</div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <b style="font-size:12.5px;color:var(--navy);">👥 Panitia Suluk (${committee.length})</b>
+          ${committeeHtml}
+        </div>
+
+        <div style="margin-top:12px;">
+          <b style="font-size:12.5px;color:var(--navy);">📋 Peserta Suluk (${regs.length}) — Menunggu: ${pendingCnt} • ACC: ${accCnt}</b>
+          ${regsHtml}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// CRUD Rumah Suluk (Super Admin)
+document.getElementById("btnOpenAddRumahSuluk").onclick = () => {
+  if (!isSuperAdmin) { showToast("Sementara khusus Super Admin"); return; }
+  document.getElementById("rsModalTitle").textContent = "Buat Rumah Suluk Baru";
+  document.getElementById("rsEditId").value = "";
+  document.getElementById("rsName").value = "";
+  document.getElementById("rsLocation").value = "";
+  document.getElementById("rsPrice").value = "0";
+  document.getElementById("rsSchedule").value = "";
+  document.getElementById("rsLat").value = "";
+  document.getElementById("rsLng").value = "";
+  document.getElementById("rsRadius").value = "1";
+  document.getElementById("rsGpsStatus").textContent = "";
+  document.getElementById("rumahSulukModal").classList.add("open");
+};
+document.getElementById("btnCloseRsModal").onclick = () => document.getElementById("rumahSulukModal").classList.remove("open");
+
+window.editRumahSulukPrice = function(id) {
+  const h = getSulukHouses().find(x => x.id === id);
+  if (!h) return;
+  document.getElementById("rsModalTitle").textContent = "Ubah Biaya & Jadwal Rumah Suluk";
+  document.getElementById("rsEditId").value = h.id;
+  document.getElementById("rsName").value = h.name || "";
+  document.getElementById("rsLocation").value = h.location || "";
+  document.getElementById("rsPrice").value = Number(h.fee || 0);
+  document.getElementById("rsSchedule").value = h.schedule || "";
+  document.getElementById("rsLat").value = (h.lat !== undefined && h.lat !== null && h.lat !== "") ? h.lat : "";
+  document.getElementById("rsLng").value = (h.lng !== undefined && h.lng !== null && h.lng !== "") ? h.lng : "";
+  document.getElementById("rsRadius").value = (Number(h.gpsRadius) > 0) ? h.gpsRadius : 1;
+  document.getElementById("rsGpsStatus").textContent = (h.lat && h.lng) ? `Titik aktif: ${h.lat}, ${h.lng} (radius ${Number(h.gpsRadius) > 0 ? h.gpsRadius : 1} m)` : "Belum dikunci — klik Ambil Titik GPS.";
+  document.getElementById("rumahSulukModal").classList.add("open");
+};
+
+document.getElementById("btnSaveRumahSuluk").onclick = async () => {
+  const id = document.getElementById("rsEditId").value;
+  const name = document.getElementById("rsName").value.trim();
+  const location = document.getElementById("rsLocation").value.trim();
+  const fee = Number(document.getElementById("rsPrice").value || 0);
+  const schedule = document.getElementById("rsSchedule").value.trim();
+  if (!name || !location) { showToast("Nama dan lokasi Rumah Suluk wajib diisi"); return; }
+  const existing = id ? (getSulukHouses().find(x => x.id === id) || {}) : {};
+  const house = Object.assign({}, existing, {
+    id: id || ("rs_" + Date.now()),
+    name,
+    location,
+    fee,
+    schedule,
+    lat: document.getElementById("rsLat").value.trim() ? Number(document.getElementById("rsLat").value.trim()) : null,
+    lng: document.getElementById("rsLng").value.trim() ? Number(document.getElementById("rsLng").value.trim()) : null,
+    gpsRadius: Math.max(1, Number(document.getElementById("rsRadius").value || 1)),
+    committee: Array.isArray(existing.committee) ? existing.committee : [],
+    updatedAt: new Date().toISOString()
+  });
+  await saveSulukHouse(house);
+  document.getElementById("rumahSulukModal").classList.remove("open");
+  renderSulukPage();
+  showToast("Data Rumah Suluk tersimpan!");
+};
+
+window.confirmDeleteRumahSuluk = async function(id) {
+  if (!isSuperAdmin) return;
+  if (!confirm("Hapus Rumah Suluk ini?")) return;
+  await deleteSulukHouse(id);
+  renderSulukPage();
+  showToast("Rumah Suluk dihapus");
+};
+
+// Assign Panitia Suluk
+window.openAddCommitteeModal = function(sulukId) {
+  document.getElementById("psSulukId").value = sulukId;
+  document.getElementById("psName").value = "";
+  document.getElementById("psPhone").value = "";
+  document.getElementById("psRole").value = "";
+  const sel = document.getElementById("psMemberPick");
+  const members = sortMembersNational(getAllMembers());
+  sel.innerHTML = `<option value="">-- Ketik Manual di Bawah --</option>` + members.map(m =>
+    `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.phoneDisplay || m.phone || "-")})</option>`
+  ).join("");
+  document.getElementById("panitiaSulukModal").classList.add("open");
+};
+document.getElementById("btnClosePanitiaModal").onclick = () => document.getElementById("panitiaSulukModal").classList.remove("open");
+document.getElementById("psMemberPick").onchange = () => {
+  const id = document.getElementById("psMemberPick").value;
+  if (!id) return;
+  const m = getAllMembers().find(x => x.id === id);
+  if (m) {
+    document.getElementById("psName").value = m.name || "";
+    document.getElementById("psPhone").value = m.phoneDisplay || m.phone || "";
+  }
+};
+document.getElementById("btnSavePanitiaSuluk").onclick = async () => {
+  const sulukId = document.getElementById("psSulukId").value;
+  const name = document.getElementById("psName").value.trim();
+  const rawPhone = document.getElementById("psPhone").value.trim();
+  const phoneNorm = normalizePhone(rawPhone);
+  const role = document.getElementById("psRole").value.trim();
+  if (!name || !phoneNorm) { showToast("Nama dan No HP Panitia wajib diisi"); return; }
+  const h = getSulukHouses().find(x => x.id === sulukId);
+  if (!h) return;
+  const comm = Array.isArray(h.committee) ? h.committee.slice() : [];
+  if (comm.some(c => normalizePhone(c.phone) === phoneNorm)) { showToast("No HP ini sudah menjadi panitia di Rumah Suluk ini"); return; }
+  comm.push({ name, phone: phoneNorm, phoneDisplay: rawPhone, role });
+  await saveSulukHouse(Object.assign({}, h, { committee: comm, updatedAt: new Date().toISOString() }));
+  document.getElementById("panitiaSulukModal").classList.remove("open");
+  renderSulukPage();
+  showToast("Panitia Suluk berhasil ditambahkan!");
+};
+
+window.removeCommittee = async function(sulukId, idx) {
+  if (!confirm("Hapus panitia ini?")) return;
+  const h = getSulukHouses().find(x => x.id === sulukId);
+  if (!h) return;
+  const comm = (Array.isArray(h.committee) ? h.committee.slice() : []).filter((_, i) => i !== idx);
+  await saveSulukHouse(Object.assign({}, h, { committee: comm, updatedAt: new Date().toISOString() }));
+  renderSulukPage();
+  showToast("Panitia dihapus");
+};
+
+// ACC & Batal Peserta Suluk
+window.approveSulukReg = async function(regId) {
+  const r = getSulukRegs().find(x => x.id === regId);
+  if (!r) return;
+  const byName = currentMember ? currentMember.name : (isSuperAdmin ? "Super Admin" : "Admin Pusat");
+  await saveSulukReg(Object.assign({}, r, {
+    status: "acc",
+    approvedBy: byName,
+    approvedAt: new Date().toISOString(),
+    cancelReason: "",
+    updatedAt: new Date().toISOString()
+  }));
+  renderSulukPage();
+  showToast("Peserta suluk di-ACC!");
+};
+
+window.openCancelSulukModal = function(regId) {
+  document.getElementById("cancelRegId").value = regId;
+  document.getElementById("cancelReasonInput").value = "";
+  document.getElementById("sulukCancelModal").classList.add("open");
+};
+document.getElementById("btnCloseCancelModal").onclick = () => document.getElementById("sulukCancelModal").classList.remove("open");
+document.getElementById("btnConfirmCancelSuluk").onclick = async () => {
+  const regId = document.getElementById("cancelRegId").value;
+  const reason = document.getElementById("cancelReasonInput").value.trim();
+  if (!reason) { showToast("Alasan pembatalan wajib diisi"); return; }
+  const r = getSulukRegs().find(x => x.id === regId);
+  if (!r) return;
+  const byName = currentMember ? currentMember.name : (isSuperAdmin ? "Super Admin" : "Admin Pusat");
+  await saveSulukReg(Object.assign({}, r, {
+    status: "batal",
+    cancelReason: reason,
+    approvedBy: byName,
+    updatedAt: new Date().toISOString()
+  }));
+  document.getElementById("sulukCancelModal").classList.remove("open");
+  renderSulukPage();
+  showToast("Pendaftaran suluk dibatalkan & alasan tercatat");
+};
+
+// ===== REKAP SULUK UNTUK ADMIN PUSAT, MURSYID & SUPER ADMIN =====
+function renderSulukRekap() {
+  const wrap = document.getElementById("sulukRekapContent");
+  if (!wrap) return;
+  if (!canViewSulukRekap()) {
+    wrap.innerHTML = `<div class="card empty-state">Rekapitulasi nasional seluruh Rumah Suluk hanya dapat diakses oleh <b>Admin Pusat</b>, <b>Mursyid</b>, dan <b>Super Admin</b>.</div>`;
+    return;
+  }
+  const regs = getSulukRegs();
+  const total = regs.length;
+  const pending = regs.filter(r => r.status === "pending").length;
+  const acc = regs.filter(r => r.status === "acc").length;
+  const batal = regs.filter(r => r.status === "batal").length;
+  const totalDanaAcc = regs.filter(r => r.status === "acc").reduce((s, r) => s + Number(r.fee || 0), 0);
+
+  const rows = regs.map(r => {
+    const stCls = r.status === "acc" ? "st-acc" : (r.status === "batal" ? "st-batal" : "st-pending");
+    const stTxt = r.status === "acc" ? "ACC" : (r.status === "batal" ? "Batal" : "Menunggu");
+    return `
+      <div style="border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="color:var(--navy);">${esc(r.memberName)}</b>
+          <span class="member-badge ${stCls}">${stTxt}</span>
+        </div>
+        <div class="muted">${esc(r.sulukName)} • Biaya: <b>${esc(formatRupiah(r.fee))}</b></div>
+        <div class="muted">Kaji: ${esc(r.memberKaji || "-")} • ${esc(r.memberAddress || "-")}</div>
+        ${r.status === "batal" && r.cancelReason ? `<div style="color:#b91c1c;"><b>Alasan Batal:</b> ${esc(r.cancelReason)}</div>` : ""}
+      </div>`;
+  }).join("");
+
+  wrap.innerHTML = `
+    <div class="card card-gold">
+      <h3 class="section-title" style="font-size:14.5px;">📊 Rekapitulasi Nasional Rumah Suluk</h3>
+      <div class="summary-row">
+        <div class="summary-box"><div class="summary-num">${total}</div><div class="summary-lbl">Total Daftar</div></div>
+        <div class="summary-box"><div class="summary-num" style="color:#15803d;">${acc}</div><div class="summary-lbl">ACC</div></div>
+        <div class="summary-box"><div class="summary-num" style="color:#b91c1c;">${batal}</div><div class="summary-lbl">Batal</div></div>
+      </div>
+      <div style="background:#0b1d45;color:var(--gold-bright);border-radius:10px;padding:10px;text-align:center;font-size:12.5px;font-weight:800;">
+        Menunggu ACC: ${pending} • Total Biaya Terverifikasi (ACC): ${esc(formatRupiah(totalDanaAcc))}
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="section-title" style="font-size:14px;">Rincian Semua Peserta</h3>
+      ${rows || `<div class="empty-state">Belum ada pendaftaran suluk.</div>`}
+    </div>`;
+}
+
+// Firestore real-time sync untuk Rumah Suluk
+if (tnajDb) {
+  tnajDb.collection("tnaj_suluk_houses").onSnapshot(snap => {
+    cloudSulukHouses = snap.docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+    renderSulukPage();
+  }, err => console.warn("Suluk houses sync:", err));
+  tnajDb.collection("tnaj_suluk_regs").onSnapshot(snap => {
+    cloudSulukRegs = snap.docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+    renderSulukPage();
+  }, err => console.warn("Suluk regs sync:", err));
+}
+
+
+document.getElementById("btnCaptureRsGps").onclick = async () => {
+  const st = document.getElementById("rsGpsStatus");
+  st.textContent = "🛰️ Mengambil titik GPS presisi tinggi...";
+  try {
+    const c = await getHighAccuracyPosition();
+    document.getElementById("rsLat").value = c.latitude.toFixed(6);
+    document.getElementById("rsLng").value = c.longitude.toFixed(6);
+    st.textContent = `✅ Titik GPS tersimpan (akurasi ±${Math.round(c.accuracy || 0)} meter).`;
+    showToast("Titik GPS berhasil diambil!");
+  } catch (e) {
+    st.textContent = "❌ Gagal mengambil GPS. Pastikan Lokasi HP aktif & diizinkan.";
+    showToast("Gagal membaca GPS");
+  }
+};
+
+window.quickLockSulukGps = async function(id) {
+  const h = getSulukHouses().find(x => x.id === id);
+  if (!h) return;
+  showToast("Mengambil titik GPS lokasi saat ini...");
+  try {
+    const c = await getHighAccuracyPosition();
+    await saveSulukHouse(Object.assign({}, h, {
+      lat: Number(c.latitude.toFixed(6)),
+      lng: Number(c.longitude.toFixed(6)),
+      gpsRadius: Math.max(1, Number(h.gpsRadius || 1)),
+      updatedAt: new Date().toISOString()
+    }));
+    renderSulukPage();
+    showToast(`GPS terkunci! (radius ${Math.max(1, Number(h.gpsRadius || 1))} m, akurasi ±${Math.round(c.accuracy || 0)} m)`);
+  } catch (e) {
+    showToast("Gagal membaca GPS. Aktifkan Lokasi/GPS HP Anda.");
+  }
+};
 
 </script>
 </body>
