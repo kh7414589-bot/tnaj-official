@@ -1465,22 +1465,8 @@
         </div>
       </div>
       <div class="muted" style="font-size:11px;margin-top:3px;">Jika tanggal berakhir sudah lewat, pendaftaran &amp; data peserta otomatis terkunci.</div>
-            <div style="margin-top:10px;padding:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;">
-        <div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:6px;">📍 Penguncian GPS Scan Barcode (Default: 1 Meter)</div>
-        <button type="button" class="btn btn-navy btn-block" id="btnCaptureRsGps" style="padding:8px;font-size:12px;background:#15803d;">📍 Ambil Titik GPS Lokasi Ini</button>
-        <div class="grid-2" style="margin-top:6px;">
-          <div>
-            <label class="fld" for="rsLat" style="margin-top:4px;">Latitude</label>
-            <input type="text" id="rsLat" placeholder="Contoh: 3.123456">
-          </div>
-          <div>
-            <label class="fld" for="rsLng" style="margin-top:4px;">Longitude</label>
-            <input type="text" id="rsLng" placeholder="Contoh: 99.123456">
-          </div>
-        </div>
-        <label class="fld" for="rsRadius" style="margin-top:4px;">Radius Maksimal Scan (meter)</label>
-        <input type="number" id="rsRadius" inputmode="decimal" step="0.5" min="1" value="1" placeholder="1">
-        <div id="rsGpsStatus" class="muted" style="font-size:11px;margin-top:4px;"></div>
+            <div style="margin-top:10px;padding:9px 10px;background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;font-size:11.5px;color:#1e3a8a;font-weight:700;">
+        📍 Titik GPS &amp; Barcode dikunci otomatis oleh <b>Panitia Suluk setempat</b> saat mereka membuat barcode di lokasi Rumah Suluk.
       </div>
 <button type="button" class="btn btn-gold btn-block" id="btnSaveRumahSuluk" style="margin-top:14px;">Simpan Rumah Suluk</button>
     </div>
@@ -2902,11 +2888,14 @@ function renderMembers() {
   const elJ = document.getElementById("cntJamaah");
   if (elJ) elJ.textContent = jCount;
 
-  const canBaiat = isAdmin || isSuperAdmin || (currentMember && currentMember.status === "kholifah");
+  const canBaiat = !!(currentMember && currentMember.status === "kholifah");
+  const canManual = isAdmin || isSuperAdmin;
   const actionBar = document.getElementById("jamaahActionBar");
-  if (actionBar) actionBar.style.display = canBaiat ? "flex" : "none";
+  if (actionBar) actionBar.style.display = (canBaiat || canManual) ? "flex" : "none";
+  const baiatTopBtn = document.getElementById("btnOpenBaiatModal");
+  if (baiatTopBtn) baiatTopBtn.style.display = canBaiat ? "block" : "none";
   const manualBtn = document.getElementById("btnOpenManualMember");
-  if (manualBtn) manualBtn.style.display = (isAdmin || isSuperAdmin) ? "block" : "none";
+  if (manualBtn) manualBtn.style.display = canManual ? "block" : "none";
 
   // Populate province filter options
   const provSel = document.getElementById("memberProvFilter");
@@ -3061,6 +3050,10 @@ function logoutMember() {
 
 // Modal Bai'at Baru
 function openBaiatModal() {
+  if (!currentMember || currentMember.status !== "kholifah") {
+    showToast("Hanya Kholifah yang dapat membai'at jamaah baru. Jamaah & Syarifah tidak dapat membai'at.");
+    return;
+  }
   document.getElementById("bName").value = "";
   document.getElementById("bPhone").value = "";
   document.getElementById("bPhoto").value = "";
@@ -3092,6 +3085,10 @@ document.getElementById("bPhoto").onchange = e => {
 };
 
 document.getElementById("btnSaveBaiat").onclick = async () => {
+  if (!currentMember || currentMember.status !== "kholifah") {
+    showToast("Hanya Kholifah yang dapat membai'at jamaah baru.");
+    return;
+  }
   const name = document.getElementById("bName").value.trim();
   const rawPhone = document.getElementById("bPhone").value.trim();
   const phoneNorm = normalizePhone(rawPhone);
@@ -3788,17 +3785,21 @@ function renderSulukPanitia() {
         </div>
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-          <button type="button" class="btn-sm btn-edit-sm" onclick="editRumahSulukPrice('${esc(h.id)}')">💰 Ubah Biaya / GPS</button>
-          <button type="button" class="btn-sm" style="background:#dcfce7;color:#166534;" onclick="quickLockSulukGps('${esc(h.id)}')">📍 Kunci GPS Di Sini</button>
+          <button type="button" class="btn-sm btn-edit-sm" onclick="editRumahSulukPrice('${esc(h.id)}')">💰 Ubah Biaya &amp; Jadwal</button>
           ${(isSuperAdmin || isAdminPusat()) ? `<button type="button" class="btn-sm btn-edit-sm" onclick="openAddCommitteeModal('${esc(h.id)}')">➕ Tambah Panitia</button>` : ""}
           ${isSuperAdmin ? `<button type="button" class="btn-sm btn-danger-sm" onclick="confirmDeleteRumahSuluk('${esc(h.id)}')">Hapus Rumah</button>` : ""}
         </div>
 
         <div class="qr-box">
-          <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px;">Barcode Resmi Pendaftaran Peserta</div>
-          <img src="${qrUrl}" alt="QR Code ${esc(h.name)}">
-          <div class="muted" style="font-size:11px;margin-top:6px;word-break:break-all;">Kode: <b>${esc(code)}</b></div>
-          <div class="muted" style="font-size:11px;">Tunjukkan / cetak barcode ini agar jamaah scan untuk mendaftar suluk.</div>
+          ${h.barcodeActive && h.lat !== null && h.lng !== null
+            ? `<div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:6px;">✅ Barcode Aktif • Lokasi GPS Terkunci (Radius ${Math.max(1, Number(h.gpsRadius || 1))} m)</div>
+               <img src="${qrUrl}" alt="QR Code ${esc(h.name)}">
+               <div class="muted" style="font-size:11px;margin-top:6px;word-break:break-all;">Kode: <b>${esc(code)}</b></div>
+               <button type="button" class="btn btn-navy btn-block" style="margin-top:8px;padding:8px;font-size:12px;background:#15803d;" onclick="quickLockSulukGps('${esc(h.id)}')">🔄 Perbarui Barcode &amp; Kunci Ulang GPS</button>`
+            : `<div style="font-size:12.5px;font-weight:800;color:#92400e;margin-bottom:6px;">⏳ Barcode Belum Dibuat</div>
+               <div class="muted" style="font-size:11.5px;margin-bottom:10px;">Panitia Suluk setempat wajib berada di lokasi Rumah Suluk. Saat membuat barcode, titik GPS otomatis terkunci (radius 1 meter).</div>
+               <button type="button" class="btn btn-gold btn-block" onclick="quickLockSulukGps('${esc(h.id)}')">📍 Buat Barcode &amp; Kunci GPS Lokasi Ini</button>`
+          }
         </div>
 
         <div style="margin-top:12px;">
@@ -3825,10 +3826,6 @@ document.getElementById("btnOpenAddRumahSuluk").onclick = () => {
   document.getElementById("rsSchedule").value = "";
   document.getElementById("rsStartDate").value = "";
   document.getElementById("rsEndDate").value = "";
-  document.getElementById("rsLat").value = "";
-  document.getElementById("rsLng").value = "";
-  document.getElementById("rsRadius").value = "1";
-  document.getElementById("rsGpsStatus").textContent = "";
   document.getElementById("rumahSulukModal").classList.add("open");
 };
 document.getElementById("btnCloseRsModal").onclick = () => document.getElementById("rumahSulukModal").classList.remove("open");
@@ -3844,10 +3841,6 @@ window.editRumahSulukPrice = function(id) {
   document.getElementById("rsSchedule").value = h.schedule || "";
   document.getElementById("rsStartDate").value = h.startDate || "";
   document.getElementById("rsEndDate").value = h.endDate || "";
-  document.getElementById("rsLat").value = (h.lat !== undefined && h.lat !== null && h.lat !== "") ? h.lat : "";
-  document.getElementById("rsLng").value = (h.lng !== undefined && h.lng !== null && h.lng !== "") ? h.lng : "";
-  document.getElementById("rsRadius").value = (Number(h.gpsRadius) > 0) ? h.gpsRadius : 1;
-  document.getElementById("rsGpsStatus").textContent = (h.lat && h.lng) ? `Titik aktif: ${h.lat}, ${h.lng} (radius ${Number(h.gpsRadius) > 0 ? h.gpsRadius : 1} m)` : "Belum dikunci — klik Ambil Titik GPS.";
   document.getElementById("rumahSulukModal").classList.add("open");
 };
 
@@ -3867,9 +3860,10 @@ document.getElementById("btnSaveRumahSuluk").onclick = async () => {
     schedule,
     startDate: document.getElementById("rsStartDate").value || "",
     endDate: document.getElementById("rsEndDate").value || "",
-    lat: document.getElementById("rsLat").value.trim() ? Number(document.getElementById("rsLat").value.trim()) : null,
-    lng: document.getElementById("rsLng").value.trim() ? Number(document.getElementById("rsLng").value.trim()) : null,
-    gpsRadius: Math.max(1, Number(document.getElementById("rsRadius").value || 1)),
+    lat: (existing.lat !== undefined ? existing.lat : null),
+    lng: (existing.lng !== undefined ? existing.lng : null),
+    gpsRadius: Math.max(1, Number(existing.gpsRadius || 1)),
+    barcodeActive: !!existing.barcodeActive,
     committee: Array.isArray(existing.committee) ? existing.committee : [],
     updatedAt: new Date().toISOString()
   });
@@ -4047,21 +4041,6 @@ if (tnajDb) {
 }
 
 
-document.getElementById("btnCaptureRsGps").onclick = async () => {
-  const st = document.getElementById("rsGpsStatus");
-  st.textContent = "🛰️ Mengambil titik GPS presisi tinggi...";
-  try {
-    const c = await getHighAccuracyPosition();
-    document.getElementById("rsLat").value = c.latitude.toFixed(6);
-    document.getElementById("rsLng").value = c.longitude.toFixed(6);
-    st.textContent = `✅ Titik GPS tersimpan (akurasi ±${Math.round(c.accuracy || 0)} meter).`;
-    showToast("Titik GPS berhasil diambil!");
-  } catch (e) {
-    st.textContent = "❌ Gagal mengambil GPS. Pastikan Lokasi HP aktif & diizinkan.";
-    showToast("Gagal membaca GPS");
-  }
-};
-
 window.quickLockSulukGps = async function(id) {
   const h = getSulukHouses().find(x => x.id === id);
   if (!h) return;
@@ -4072,10 +4051,11 @@ window.quickLockSulukGps = async function(id) {
       lat: Number(c.latitude.toFixed(6)),
       lng: Number(c.longitude.toFixed(6)),
       gpsRadius: Math.max(1, Number(h.gpsRadius || 1)),
+      barcodeActive: true,
       updatedAt: new Date().toISOString()
     }));
     renderSulukPage();
-    showToast(`GPS terkunci! (radius ${Math.max(1, Number(h.gpsRadius || 1))} m, akurasi ±${Math.round(c.accuracy || 0)} m)`);
+    showToast(`Barcode dibuat & lokasi GPS otomatis terkunci! (radius ${Math.max(1, Number(h.gpsRadius || 1))} m)`);
   } catch (e) {
     showToast("Gagal membaca GPS. Aktifkan Lokasi/GPS HP Anda.");
   }
