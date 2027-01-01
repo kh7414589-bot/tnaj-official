@@ -1161,6 +1161,9 @@
     <!-- ===== GERBANG MASUK ANGGOTA (ONBOARDING / AUTO-LOGIN NO HP) ===== -->
   <div class="gate-overlay" id="memberGateOverlay" aria-label="Pendaftaran dan Masuk Anggota TNAJ">
     <div class="gate-card">
+      <div id="gateCloseWrap" style="display:none;text-align:right;margin-bottom:8px;">
+        <button type="button" class="drawer-close" style="background:#f1f5f9;color:#0f172a;" onclick="document.getElementById('memberGateOverlay').classList.remove('open');">✕</button>
+      </div>
       <div class="gate-banner">
         <h1>JAMAAH THORIQOH NAQSYABANDIYAH AL KHOLIDIYAH JALALIAH BANDAR TINGGI SIMALUNGUN</h1>
         <p>Portal Resmi Data Anggota, Kholifah, Syarifah &amp; Dokumentasi Kegiatan</p>
@@ -2647,10 +2650,25 @@ document.getElementById("btnModalInstallNow").onclick = () => {
 document.getElementById("btnInstallHelp").onclick = () => document.getElementById("installModal").classList.add("open");
 document.getElementById("btnCloseInstallModal").onclick = () => document.getElementById("installModal").classList.remove("open");
 
+window.openMemberGate = function(tab) {
+  const gate = document.getElementById("memberGateOverlay");
+  const closeWrap = document.getElementById("gateCloseWrap");
+  const canClose = isAdmin || isSuperAdmin || !!currentMember;
+  if (closeWrap) closeWrap.style.display = canClose ? "block" : "none";
+  const targetTab = tab === "login" ? "login" : "register";
+  document.querySelectorAll(".gate-tab").forEach(t => t.classList.toggle("active", t.dataset.gtab === targetTab));
+  document.getElementById("gateTabRegister").style.display = targetTab === "register" ? "block" : "none";
+  document.getElementById("gateTabLogin").style.display = targetTab === "login" ? "block" : "none";
+  gate.classList.add("open");
+  gate.scrollTop = 0;
+};
+
 function syncMemberGate() {
   resolveCurrentMember();
   const hasAnyAdmin = isAdmin || isSuperAdmin;
   const gate = document.getElementById("memberGateOverlay");
+  const closeWrap = document.getElementById("gateCloseWrap");
+  if (closeWrap) closeWrap.style.display = (hasAnyAdmin || !!currentMember) ? "block" : "none";
   const shouldBlock = !currentMember && !hasAnyAdmin && !_gateAdminBypass;
   gate.classList.toggle("open", shouldBlock);
   syncInstallBanner();
@@ -2759,8 +2777,7 @@ document.getElementById("btnSubmitRegister").onclick = async () => {
     localStorage.setItem(MEM_KEYS.activeId, id);
     localStorage.setItem(MEM_KEYS.activePhone, phoneNorm);
     currentMember = mem;
-    _gateAdminBypass = false;
-    syncMemberGate();
+    openMemberGate("register");
     renderMembers();
     goToPage("home");
     showToast("Alhamdulillah, data tersimpan! Silakan install APK TNAJ.");
@@ -2913,7 +2930,7 @@ function renderMyProfile() {
   const card = document.getElementById("myProfileCard");
   if (!card) return;
   if (!currentMember) {
-    card.innerHTML = `<h2 class="section-title">Profil Anggota</h2><p class="muted">Anda belum masuk sebagai anggota terdaftar.</p><button type="button" class="btn btn-gold btn-block" onclick="_gateAdminBypass=false;syncMemberGate();">Daftar / Masuk dengan No HP</button>`;
+    card.innerHTML = `<h2 class="section-title">Profil Anggota</h2><p class="muted">Anda belum masuk sebagai anggota terdaftar.</p><button type="button" class="btn btn-gold btn-block" onclick="openMemberGate('register');">Daftar / Masuk dengan No HP</button>`;
     return;
   }
   const m = currentMember;
@@ -3400,7 +3417,7 @@ function renderMySulukList() {
   const wrap = document.getElementById("mySulukList");
   if (!wrap) return;
   if (!currentMember) {
-    wrap.innerHTML = `<div class="empty-state">Anda belum terdaftar sebagai jamaah.<br><button type="button" class="btn btn-gold" style="margin-top:8px;" onclick="_gateAdminBypass=false;syncMemberGate();">Daftar Jamaah Baru</button></div>`;
+    wrap.innerHTML = `<div class="empty-state">Anda belum terdaftar sebagai jamaah.<br><button type="button" class="btn btn-gold" style="margin-top:8px;" onclick="openMemberGate('register');">Daftar Jamaah Baru</button></div>`;
     return;
   }
   const mine = getSulukRegs().filter(r => r.memberId === currentMember.id || (r.memberPhone && normalizePhone(r.memberPhone) === normalizePhone(currentMember.phone)));
@@ -3445,8 +3462,7 @@ document.getElementById("btnStopQrScan").onclick = stopQrScanner;
 document.getElementById("btnStartQrScan").onclick = async () => {
   if (!currentMember) {
     showToast("Wajib daftar sebagai jamaah dulu lengkap dengan kaji!");
-    _gateAdminBypass = false;
-    syncMemberGate();
+    openMemberGate("register");
     return;
   }
   const wrap = document.getElementById("qrReaderWrap");
@@ -3478,8 +3494,7 @@ document.getElementById("btnStartQrScan").onclick = async () => {
 document.getElementById("btnCheckSulukCode").onclick = () => {
   if (!currentMember) {
     showToast("Wajib daftar sebagai jamaah dulu lengkap dengan kaji!");
-    _gateAdminBypass = false;
-    syncMemberGate();
+    openMemberGate("register");
     return;
   }
   handleScannedSulukCode(document.getElementById("manualSulukCode").value.trim());
@@ -3588,8 +3603,7 @@ async function handleScannedSulukCode(rawText) {
 window.submitSulukRegistration = async function(houseId) {
   if (!currentMember) {
     showToast("Wajib daftar sebagai jamaah terlebih dahulu!");
-    _gateAdminBypass = false;
-    syncMemberGate();
+    openMemberGate("register");
     return;
   }
   const house = getSulukHouses().find(h => h.id === houseId);
