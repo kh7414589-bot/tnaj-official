@@ -823,6 +823,7 @@
       <button type="button" class="nav-item" data-page="donasi">💳 Info Pembayaran &amp; QRIS</button>
       <div class="nav-sep"></div>
       <button type="button" class="nav-item" data-page="admin">⚙️ Panel Admin &amp; Pengaturan</button>
+      <button type="button" class="nav-item" id="btnDrawerLogout" style="color:#b91c1c;display:none;">🚪 Keluar (Logout)</button>
     </nav>
     <div class="drawer-foot" id="superAdminTap" style="cursor:pointer;user-select:none;">
       Aplikasi Resmi Mandiri<br>Terpisah dari Toko Modern
@@ -1245,6 +1246,12 @@
         <p class="muted" style="margin:0 0 10px;font-size:12px;">
           Sudah pernah mendaftar sebelumnya? Masukkan Nomor HP Anda untuk langsung masuk kembali secara otomatis.
         </p>
+        <div id="quickResumeBox" style="display:none;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:11px;margin-bottom:10px;text-align:center;">
+          <div style="font-size:11.5px;color:#1e3a8a;font-weight:700;">Akun tersimpan di HP ini</div>
+          <div id="quickResumeName" style="font-size:14px;font-weight:900;color:var(--navy);margin:2px 0;"></div>
+          <div id="quickResumePhone" style="font-size:12px;color:#334155;margin-bottom:8px;"></div>
+          <button type="button" class="btn btn-gold btn-block" id="btnQuickResumeLogin">⚡ Masuk Otomatis Tanpa Ketik No HP</button>
+        </div>
         <label class="fld" for="loginPhoneInput">Nomor HP Terdaftar</label>
         <input type="tel" id="loginPhoneInput" inputmode="tel" placeholder="Contoh: 081234567890">
         <div id="loginStatusMsg" class="muted" style="margin-top:8px;font-weight:700;color:#b91c1c;"></div>
@@ -2723,6 +2730,7 @@ function syncMemberGate() {
   gate.classList.toggle("open", shouldBlock);
   syncInstallBanner();
   renderMyProfile();
+  if (typeof syncQuickResumeUI === "function") syncQuickResumeUI();
 }
 
 // Gate tabs
@@ -2827,6 +2835,7 @@ document.getElementById("btnSubmitRegister").onclick = async () => {
     localStorage.setItem(MEM_KEYS.activeId, id);
     localStorage.setItem(MEM_KEYS.activePhone, phoneNorm);
     currentMember = mem;
+    saveRememberedMember(mem);
     _gateAdminBypass = false;
     syncMemberGate();
     renderMembers();
@@ -2868,6 +2877,7 @@ document.getElementById("btnMemberPhoneLogin").onclick = async () => {
     localStorage.setItem(MEM_KEYS.activeId, found.id);
     localStorage.setItem(MEM_KEYS.activePhone, norm);
     currentMember = found;
+    saveRememberedMember(found);
     _gateAdminBypass = false;
     msgEl.textContent = "";
     syncMemberGate();
@@ -2930,7 +2940,7 @@ function renderMembers() {
 
   wrap.innerHTML = filtered.map(m => {
     const isSelf = !!(currentMember && currentMember.id === m.id);
-    const canSeePrivate = isPrivilegedViewer || isSelf;
+    const canSeePrivate = isPrivilegedViewer;
     const initial = (String(m.name || "A").trim()[0] || "A").toUpperCase();
     const avatarHtml = (canSeePrivate && m.photoUrl)
       ? `<img src="${esc(m.photoUrl)}" class="member-avatar" style="cursor:pointer;" onclick="openLightbox('${esc(m.photoUrl)}')" alt="${esc(m.name)}">`
@@ -3038,12 +3048,15 @@ function renderMyProfile() {
 }
 
 function logoutMember() {
+  if (currentMember) saveRememberedMember(currentMember);
   localStorage.removeItem(MEM_KEYS.activeId);
   localStorage.removeItem(MEM_KEYS.activePhone);
   currentMember = null;
   _gateAdminBypass = false;
   syncMemberGate();
-  showToast("Anda telah keluar. Masuk kembali cukup dengan No HP.");
+  openMemberGate("login");
+  if (typeof syncQuickResumeUI === "function") syncQuickResumeUI();
+  showToast("Anda telah keluar. Ketuk Masuk Otomatis untuk masuk kembali.");
 }
 
 // Modal Bai'at Baru
@@ -4067,6 +4080,70 @@ window.quickLockSulukGps = async function(id) {
     showToast("Gagal membaca GPS. Aktifkan Lokasi/GPS HP Anda.");
   }
 };
+
+
+// ===== REMEMBERED PHONE (AUTO-RESUME 1 KETUK TANPA KETIK NO HP) =====
+function saveRememberedMember(mem) {
+  if (!mem) return;
+  try {
+    if (mem.phone) localStorage.setItem("tnaj_remembered_phone_v1", normalizePhone(mem.phone));
+    if (mem.phoneDisplay || mem.phone) localStorage.setItem("tnaj_remembered_phone_disp_v1", mem.phoneDisplay || mem.phone);
+    if (mem.name) localStorage.setItem("tnaj_remembered_name_v1", mem.name);
+  } catch (e) {}
+}
+
+function syncQuickResumeUI() {
+  const rPhone = localStorage.getItem("tnaj_remembered_phone_v1") || "";
+  const rDisp = localStorage.getItem("tnaj_remembered_phone_disp_v1") || rPhone;
+  const rName = localStorage.getItem("tnaj_remembered_name_v1") || "";
+  const box = document.getElementById("quickResumeBox");
+  const inp = document.getElementById("loginPhoneInput");
+  if (inp && rDisp && !inp.value) inp.value = rDisp;
+  if (box) {
+    if (rPhone) {
+      box.style.display = "block";
+      document.getElementById("quickResumeName").textContent = rName || "Anggota Terdaftar";
+      document.getElementById("quickResumePhone").textContent = "📱 " + rDisp;
+    } else {
+      box.style.display = "none";
+    }
+  }
+  const drawerOut = document.getElementById("btnDrawerLogout");
+  if (drawerOut) {
+    drawerOut.style.display = (currentMember || isAdmin || isSuperAdmin) ? "flex" : "none";
+  }
+}
+
+const _btnQuickResume = document.getElementById("btnQuickResumeLogin");
+if (_btnQuickResume) {
+  _btnQuickResume.onclick = () => {
+    const rDisp = localStorage.getItem("tnaj_remembered_phone_disp_v1") || localStorage.getItem("tnaj_remembered_phone_v1") || "";
+    if (!rDisp) return;
+    document.getElementById("loginPhoneInput").value = rDisp;
+    document.getElementById("btnMemberPhoneLogin").click();
+  };
+}
+
+const _btnDrawerLogout = document.getElementById("btnDrawerLogout");
+if (_btnDrawerLogout) {
+  _btnDrawerLogout.onclick = () => {
+    closeDrawer();
+    if (currentMember) {
+      logoutMember();
+    } else {
+      isAdmin = false; isSuperAdmin = false;
+      currentOrgSessionId = ""; currentOrgSessionTier = "";
+      sessionStorage.removeItem(LS_KEYS.adminActive);
+      sessionStorage.removeItem("tnaj_super_session_v1");
+      sessionStorage.removeItem("tnaj_org_session_id_v1");
+      sessionStorage.removeItem("tnaj_org_session_tier_v1");
+      syncAdminUI();
+      showToast("Keluar dari Mode Admin");
+    }
+    syncQuickResumeUI();
+  };
+}
+syncQuickResumeUI();
 
 </script>
 </body>
