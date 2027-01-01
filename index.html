@@ -848,9 +848,10 @@
         <p class="muted" style="margin:0 0 12px;">
           Dokumentasi foto dan video kegiatan terbaru. Upload langsung dari galeri HP tanpa batasan jumlah kiriman.
         </p>
-        <button type="button" class="btn btn-gold btn-block" id="btnOpenUpload">
+        <button type="button" class="btn btn-gold btn-block" id="btnOpenUpload" style="display:none;">
           ➕ Upload Foto / Video dari Galeri
         </button>
+        <div id="uploadLockNotice" class="muted" style="font-size:11.5px;margin-top:4px;display:block;">🔒 Pengunggahan dokumentasi kegiatan hanya dapat dilakukan oleh Pengurus yang ditetapkan Super Admin.</div>
       </div>
 
       <div class="filter-row">
@@ -1802,6 +1803,10 @@ function syncAdminUI() {
   if (orgBar) orgBar.style.display = (canAddPusat || canAddDaerah) ? "flex" : "none";
   const bP = document.getElementById("btnOpenAddOrgPusat");
   if (bP) bP.style.display = canAddPusat ? "block" : "none";
+  const upBtnEl = document.getElementById("btnOpenUpload");
+  const upNoticeEl = document.getElementById("uploadLockNotice");
+  if (upBtnEl) upBtnEl.style.display = hasAnyAdmin ? "block" : "none";
+  if (upNoticeEl) upNoticeEl.style.display = hasAnyAdmin ? "none" : "block";
   const bD = document.getElementById("btnOpenAddOrgDaerah");
   if (bD) bD.style.display = canAddDaerah ? "block" : "none";
 
@@ -2056,6 +2061,7 @@ const upProgressFill = document.getElementById("upProgressFill");
 const upStatus = document.getElementById("upStatus");
 
 document.getElementById("btnOpenUpload").onclick = () => {
+  if (!isSuperAdmin && !isAdmin && !isOrgLoggedIn()) { showToast("Hanya Pengurus yang ditetapkan Super Admin yang dapat mengunggah dokumentasi."); return; }
   upFile.value = "";
   upPreviewWrap.style.display = "none";
   upPreviewWrap.innerHTML = "";
@@ -2949,6 +2955,7 @@ function renderMembers() {
       if (m.baiatDateTime) lines.push(`🕰️ Bai'at: ${esc(formatDateTimeIndo(m.baiatDateTime))}`);
       if (m.upgradeDate) lines.push(`📅 Diangkat: ${esc(m.upgradeDate)}${m.upgradeLokasi ? " • " + esc(m.upgradeLokasi) : ""}`);
       if (m.byKholifah) lines.push(`👤 Oleh Kholifah: ${esc(m.byKholifah)}`);
+      if (m.baiatLocked) lines.push(`<span class="member-badge st-batal" style="margin-top:3px;">🔒 Data Bai'at Terkunci</span>`);
     } else {
       if (m.status === "kholifah" && m.noKholifah) lines.push(`No. Kholifah: <b>#${esc(m.noKholifah)}</b>`);
       if (m.status === "syarifah" && m.tahunSM) lines.push(`Tahun menjadi Syarifah: <b>${esc(m.tahunSM)}</b>`);
@@ -3031,7 +3038,10 @@ function renderMyProfile() {
     ${upgradeBtn}
     ${baiatBtn}
     <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;border:1.5px solid var(--navy);color:var(--navy);font-weight:800;" onclick="changeMemberAccessCode()">🔑 Ubah Kode Akses Pribadi</button>
-    <button type="button" class="btn btn-navy btn-block" style="margin-top:8px;" onclick="openEditMemberModal('${esc(m.id)}')">✏️ Edit Data / Foto Profil</button>
+    ${(isSuperAdmin || isOrgLoggedIn())
+      ? `<button type="button" class="btn btn-navy btn-block" style="margin-top:8px;" onclick="openEditMemberModal('${esc(m.id)}')">✏️ Edit Data / Foto Profil</button>`
+      : `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f1f5f9;color:#475569;font-size:11.5px;font-weight:700;text-align:center;">🔒 Data profil terkunci. Perubahan data hanya dapat dilakukan oleh Pengurus / Super Admin.</div>`
+    }
     <button type="button" class="btn" style="margin-top:8px;width:100%;background:#fee2e2;color:#b91c1c;font-weight:800;" onclick="logoutMember()">🚪 Keluar (Logout)</button>
   `;
 }
@@ -3131,13 +3141,14 @@ document.getElementById("btnSaveBaiat").onclick = async () => {
       kaji: "Ismu Dzat (Dzikir 5000x)",
       baiatDateTime: dt,
       byKholifah: byK,
+      baiatLocked: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
     await saveMemberRecord(mem);
     document.getElementById("baiatModal").classList.remove("open");
     renderMembers();
-    showToast("Jamaah bai'at baru berhasil didaftarkan!");
+    showToast("Jamaah bai'at baru berhasil didaftarkan & data langsung terkunci!");
   } catch (e) {
     console.error(e);
     showToast("Gagal menyimpan data bai'at");
@@ -3200,7 +3211,18 @@ document.getElementById("btnSaveUpgrade").onclick = async () => {
 
 // Modal Admin / Edit Profil Manual
 function openEditMemberModal(id) {
+  if (!isSuperAdmin && !isOrgLoggedIn() && !isAdmin) {
+    showToast("Data terkunci. Perubahan hanya dapat dilakukan oleh Pengurus / Super Admin.");
+    return;
+  }
   const isNew = !id;
+  if (!isNew) {
+    const chk = getAllMembers().find(x => x.id === id);
+    if (chk && chk.baiatLocked && !isSuperAdmin) {
+      showToast("Data bai'at sudah terkunci permanen. Hanya Super Admin yang dapat mengubahnya.");
+      return;
+    }
+  }
   document.getElementById("memberEditTitle").textContent = isNew ? "Daftarkan Anggota Manual" : "Edit Data Anggota";
   document.getElementById("emId").value = id || "";
   document.getElementById("emPhoto").value = "";
@@ -3238,6 +3260,10 @@ document.getElementById("emPhoto").onchange = e => {
   p.style.display = "block";
 };
 document.getElementById("btnSaveMemberEdit").onclick = async () => {
+  if (!isSuperAdmin && !isOrgLoggedIn() && !isAdmin) {
+    showToast("Akses ditolak. Hanya Pengurus / Super Admin yang dapat mengubah data.");
+    return;
+  }
   const oldId = document.getElementById("emId").value;
   const name = document.getElementById("emName").value.trim();
   const rawPhone = document.getElementById("emPhone").value.trim();
@@ -3297,7 +3323,10 @@ document.getElementById("btnSaveMemberEdit").onclick = async () => {
 };
 
 async function confirmDeleteMember(id) {
-  if (!isAdmin && !isSuperAdmin) return;
+  if (!isSuperAdmin) {
+    showToast("Hanya Super Admin yang dapat menghapus data anggota.");
+    return;
+  }
   if (!confirm("Hapus data anggota ini secara permanen?")) return;
   await deleteMemberRecord(id);
   renderMembers();
