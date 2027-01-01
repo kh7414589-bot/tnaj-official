@@ -843,6 +843,18 @@
           <button type="button" class="btn btn-navy" id="btnInstallHelp" style="border:1px solid var(--gold);">Cara Install</button>
         </div>
       </div>
+      
+      <!-- ===== UPLOAD & FEED FOTO PENGUMUMAN RESMI (SUPER ADMIN) ===== -->
+      <div id="annAdminBar" style="display:none;margin-bottom:12px;">
+        <button type="button" id="btnOpenAnnUpload" class="btn btn-gold btn-block" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;font-size:13px;font-weight:800;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.15);">
+          &#10133; Upload Foto Pengumuman (Khusus Super Admin)
+        </button>
+        <div style="font-size:11px;color:#d1fae5;text-align:center;margin-top:4px;">Foto pengumuman akan langsung tampil di Beranda semua jamaah secara real-time.</div>
+      </div>
+
+      <div id="announcementFeedWrap" style="display:flex;flex-direction:column;gap:12px;margin-bottom:12px;"></div>
+      <!-- ===== /UPLOAD & FEED FOTO PENGUMUMAN RESMI ===== -->
+
       <!-- ===== PAPAN PENGUMUMAN SK MURSYID ===== -->
       <div class="card card-gold" id="papanPengumumanSK" style="padding:0;overflow:hidden;border:2px solid #c9972c;background:#ffffff;color:#111827;margin-bottom:14px;">
         <div style="background:linear-gradient(135deg,#0b3d26 0%,#0f5132 100%);color:#ffffff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:2px solid #c9972c;">
@@ -1888,6 +1900,7 @@ function syncAdminUI() {
   const upNoticeEl = document.getElementById("uploadLockNotice");
   if (upBtnEl) upBtnEl.style.display = hasAnyAdmin ? "block" : "none";
   if (upNoticeEl) upNoticeEl.style.display = hasAnyAdmin ? "none" : "block";
+  if (typeof window.syncAnnouncementAuthUI === "function") window.syncAnnouncementAuthUI();
   const bD = document.getElementById("btnOpenAddOrgDaerah");
   if (bD) bD.style.display = canAddDaerah ? "block" : "none";
 
@@ -4329,6 +4342,392 @@ syncQuickResumeUI();
       window.open("https://wa.me/?text=" + encodeURIComponent(SK_TEXT), "_blank", "noopener");
     });
   }
+})();
+</script>
+
+<!-- ===== MODAL UPLOAD FOTO PENGUMUMAN (SUPER ADMIN) ===== -->
+<div id="annUploadModal" style="display:none;position:fixed;inset:0;background:rgba(5,12,28,.78);z-index:9990;padding:16px;overflow-y:auto;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:440px;margin:auto;background:#ffffff;color:#111827;border:2px solid #c9972c;border-radius:14px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.4);">
+    <div style="background:linear-gradient(135deg,#0b3d26 0%,#0f5132 100%);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #c9972c;">
+      <div style="font-size:13.5px;font-weight:800;color:#f5d06f;">&#128226; Upload Foto Pengumuman Resmi</div>
+      <button type="button" id="btnCloseAnnModal" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">Tutup</button>
+    </div>
+    <div style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label for="annTitleInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:4px;">Judul Pengumuman *</label>
+        <input type="text" id="annTitleInput" placeholder="Contoh: Jadwal Suluk / Surat Edaran Terbaru" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;color:#111827;background:#f8fafc;">
+      </div>
+      <div>
+        <label for="annDescInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:4px;">Keterangan Singkat (Opsional)</label>
+        <textarea id="annDescInput" rows="2" placeholder="Tambahkan catatan atau ringkasan pengumuman..." style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;color:#111827;background:#f8fafc;resize:vertical;"></textarea>
+      </div>
+      <div>
+        <label for="annFileInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:4px;">Pilih Foto Pengumuman / SK *</label>
+        <input type="file" id="annFileInput" accept="image/*" style="width:100%;box-sizing:border-box;padding:8px;border:1.5px dashed #c9972c;border-radius:8px;font-size:12.5px;background:#fffbeb;color:#111827;">
+      </div>
+      <div id="annPreviewWrap" style="display:none;border:1.5px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#f8fafc;padding:4px;">
+        <img id="annPreviewImg" src="" alt="Pratinjau Pengumuman" style="width:100%;max-height:260px;object-fit:contain;display:block;border-radius:6px;">
+      </div>
+      <div id="annStatusText" style="display:none;font-size:12px;font-weight:600;color:#0f5132;background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 10px;border-radius:8px;text-align:center;"></div>
+      <button type="button" id="btnSubmitAnn" style="width:100%;background:#0f5132;color:#ffffff;border:none;border-radius:10px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer;">&#128640; Terbitkan Pengumuman</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LIGHTBOX FOTO PENGUMUMAN ===== -->
+<div id="annLightboxModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;padding:14px;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+  <div style="width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <a id="annLightboxOpen" href="#" target="_blank" rel="noopener" style="color:#f5d06f;font-size:12.5px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:8px;border:1px solid rgba(245,208,111,.5);">&#128269; Buka Gambar Penuh</a>
+    <button type="button" id="btnCloseAnnLightbox" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;">&#10006; Tutup</button>
+  </div>
+  <img id="annLightboxImg" src="" alt="Foto Pengumuman" style="max-width:100%;max-height:82vh;object-fit:contain;border-radius:8px;background:#fff;">
+</div>
+
+<script id="tnajAnnouncementModule">
+(function(){
+  const COL = "tnaj_announcements";
+  let annItems = [];
+  let annUnsub = null;
+
+  // Otoritas sementara KHUSUS Super Admin.
+  // Nanti saat petugas pengumuman ditetapkan, cukup perluas kondisi di fungsi ini.
+  function canManageAnnouncements() {
+    try { return Boolean(typeof isSuperAdmin !== "undefined" && isSuperAdmin); } catch (_) { return false; }
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatTanggalID(ts) {
+    try {
+      return new Date(ts || Date.now()).toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+      });
+    } catch (_) { return ""; }
+  }
+
+  function getCloudinaryCfg() {
+    let cloudName = "o94x2u71";
+    let uploadPreset = "tnaj_upload";
+    try {
+      if (typeof getSettings === "function") {
+        const s = getSettings() || {};
+        if (s.cloudName) cloudName = String(s.cloudName).trim();
+        if (s.uploadPreset) uploadPreset = String(s.uploadPreset).trim();
+      }
+    } catch (_) {}
+    return { cloudName, uploadPreset };
+  }
+
+  // Android-safe image resize/compress using URL.createObjectURL (FileReader fallback)
+  function compressImageForAnnouncement(file) {
+    return new Promise((resolve, reject) => {
+      const processImg = (img, cleanup) => {
+        try {
+          const maxW = 1280;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) { if (cleanup) cleanup(); return reject(new Error("Dimensi gambar tidak valid.")); }
+          if (w > maxW) {
+            h = Math.round(h * (maxW / w));
+            w = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => {
+            if (cleanup) cleanup();
+            if (!blob) return reject(new Error("Gagal mengompres gambar."));
+            resolve(blob);
+          }, "image/jpeg", 0.84);
+        } catch (err) {
+          if (cleanup) cleanup();
+          reject(err);
+        }
+      };
+
+      const img = new Image();
+      if (window.URL && URL.createObjectURL) {
+        const objUrl = URL.createObjectURL(file);
+        const cleanup = () => { try { URL.revokeObjectURL(objUrl); } catch (_) {} };
+        img.onload = () => processImg(img, cleanup);
+        img.onerror = () => {
+          cleanup();
+          const fr = new FileReader();
+          fr.onload = () => {
+            const img2 = new Image();
+            img2.onload = () => processImg(img2, null);
+            img2.onerror = () => reject(new Error("Gagal membaca foto dari HP."));
+            img2.src = fr.result;
+          };
+          fr.onerror = () => reject(new Error("Gagal membaca file foto."));
+          fr.readAsDataURL(file);
+        };
+        img.src = objUrl;
+      } else {
+        const fr = new FileReader();
+        fr.onload = () => {
+          img.onload = () => processImg(img, null);
+          img.onerror = () => reject(new Error("Gagal membaca foto."));
+          img.src = fr.result;
+        };
+        fr.onerror = () => reject(new Error("Gagal membaca file foto."));
+        fr.readAsDataURL(file);
+      }
+    });
+  }
+
+  async function uploadToCloudinary(blob) {
+    const cfg = getCloudinaryCfg();
+    const url = "https://api.cloudinary.com/v1_1/" + encodeURIComponent(cfg.cloudName) + "/image/upload";
+    const fd = new FormData();
+    fd.append("file", blob, "pengumuman-tnaj-" + Date.now() + ".jpg");
+    fd.append("upload_preset", cfg.uploadPreset);
+    const res = await fetch(url, { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok || !data.secure_url) {
+      throw new Error((data && data.error && data.error.message) || "Upload ke Cloudinary gagal.");
+    }
+    return data.secure_url;
+  }
+
+  function renderAnnouncements() {
+    const wrap = document.getElementById("announcementFeedWrap");
+    if (!wrap) return;
+    if (!annItems.length) {
+      wrap.innerHTML = "";
+      return;
+    }
+    const isSA = canManageAnnouncements();
+    wrap.innerHTML = annItems.map(item => {
+      const safeTitle = escapeHtml(item.title || "Pengumuman Resmi");
+      const safeDesc = escapeHtml(item.desc || "");
+      const safeUrl = escapeHtml(item.url || "");
+      const dateStr = formatTanggalID(item.createdAt);
+      const delBtn = isSA
+        ? `<button type="button" class="btn-del-ann" data-id="${escapeHtml(item.id)}" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:11.5px;font-weight:700;cursor:pointer;">&#128465; Hapus</button>`
+        : "";
+      return `
+        <div class="card card-gold" style="padding:0;overflow:hidden;border:2px solid #c9972c;background:#ffffff;color:#111827;">
+          <div style="background:linear-gradient(135deg,#0b3d26 0%,#0f5132 100%);color:#ffffff;padding:10px 14px;border-bottom:2px solid #c9972c;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#f5d06f;text-transform:uppercase;">&#128226; Pengumuman Resmi &bull; ${escapeHtml(dateStr)}</div>
+              <div style="font-size:13.5px;font-weight:800;line-height:1.25;margin-top:2px;">${safeTitle}</div>
+            </div>
+          </div>
+          <div style="padding:12px;">
+            ${safeDesc ? `<div style="font-size:12.5px;color:#374151;line-height:1.45;margin-bottom:10px;white-space:pre-line;">${safeDesc}</div>` : ""}
+            <img src="${safeUrl}" alt="${safeTitle}" class="ann-photo-zoom" data-url="${safeUrl}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;cursor:zoom-in;" loading="lazy">
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn-share-ann" data-id="${escapeHtml(item.id)}" style="flex:1;min-width:120px;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;">&#128172; Bagikan ke WA</button>
+              <a href="${safeUrl}" target="_blank" rel="noopener" style="flex:1;min-width:110px;background:#1b3b7a;color:#fff;text-decoration:none;text-align:center;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;">&#128269; Lihat Penuh</a>
+              ${delBtn}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    wrap.querySelectorAll(".ann-photo-zoom").forEach(imgEl => {
+      imgEl.onclick = () => {
+        const u = imgEl.getAttribute("data-url");
+        if (!u) return;
+        const lb = document.getElementById("annLightboxModal");
+        const lbImg = document.getElementById("annLightboxImg");
+        const lbOpen = document.getElementById("annLightboxOpen");
+        if (lb && lbImg && lbOpen) {
+          lbImg.src = u;
+          lbOpen.href = u;
+          lb.style.display = "flex";
+        }
+      };
+    });
+
+    wrap.querySelectorAll(".btn-share-ann").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-id");
+        const item = annItems.find(x => x.id === id);
+        if (!item) return;
+        const txt = [
+          "📢 PENGUMUMAN RESMI TNAJ",
+          item.title || "",
+          item.desc || "",
+          "",
+          "Lihat foto pengumuman: " + (item.url || ""),
+          "Aplikasi Resmi TNAJ: https://tnaj-official.vercel.app"
+        ].filter(Boolean).join("\n");
+        window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+      };
+    });
+
+    wrap.querySelectorAll(".btn-del-ann").forEach(btn => {
+      btn.onclick = async () => {
+        if (!canManageAnnouncements()) {
+          alert("Hanya Super Admin yang berwenang menghapus pengumuman.");
+          return;
+        }
+        const id = btn.getAttribute("data-id");
+        if (!confirm("Hapus foto pengumuman ini?")) return;
+        try {
+          if (typeof tnajDb !== "undefined" && tnajDb) {
+            await tnajDb.collection(COL).doc(id).delete();
+          }
+          annItems = annItems.filter(x => x.id !== id);
+          renderAnnouncements();
+          if (typeof showToast === "function") showToast("Pengumuman dihapus");
+        } catch (err) {
+          alert("Gagal menghapus pengumuman: " + (err && err.message ? err.message : err));
+        }
+      };
+    });
+  }
+
+  window.syncAnnouncementAuthUI = function() {
+    const bar = document.getElementById("annAdminBar");
+    if (bar) bar.style.display = canManageAnnouncements() ? "block" : "none";
+    renderAnnouncements();
+  };
+
+  function bindEvents() {
+    const openBtn = document.getElementById("btnOpenAnnUpload");
+    const modal = document.getElementById("annUploadModal");
+    const closeBtn = document.getElementById("btnCloseAnnModal");
+    const fileInput = document.getElementById("annFileInput");
+    const previewWrap = document.getElementById("annPreviewWrap");
+    const previewImg = document.getElementById("annPreviewImg");
+    const titleInput = document.getElementById("annTitleInput");
+    const descInput = document.getElementById("annDescInput");
+    const statusEl = document.getElementById("annStatusText");
+    const submitBtn = document.getElementById("btnSubmitAnn");
+    let previewObjUrl = null;
+
+    if (openBtn && modal) {
+      openBtn.onclick = () => {
+        if (!canManageAnnouncements()) {
+          alert("Upload foto pengumuman sementara hanya untuk Super Admin.");
+          return;
+        }
+        if (titleInput) titleInput.value = "";
+        if (descInput) descInput.value = "";
+        if (fileInput) fileInput.value = "";
+        if (previewWrap) previewWrap.style.display = "none";
+        if (statusEl) { statusEl.style.display = "none"; statusEl.textContent = ""; }
+        if (submitBtn) submitBtn.disabled = false;
+        modal.style.display = "flex";
+      };
+    }
+
+    if (closeBtn && modal) {
+      closeBtn.onclick = () => { modal.style.display = "none"; };
+    }
+
+    if (fileInput && previewWrap && previewImg) {
+      fileInput.onchange = () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (previewObjUrl) { try { URL.revokeObjectURL(previewObjUrl); } catch (_) {} previewObjUrl = null; }
+        if (!f) { previewWrap.style.display = "none"; return; }
+        if (window.URL && URL.createObjectURL) {
+          previewObjUrl = URL.createObjectURL(f);
+          previewImg.src = previewObjUrl;
+          previewWrap.style.display = "block";
+        } else {
+          const fr = new FileReader();
+          fr.onload = () => { previewImg.src = fr.result; previewWrap.style.display = "block"; };
+          fr.readAsDataURL(f);
+        }
+      };
+    }
+
+    if (submitBtn) {
+      submitBtn.onclick = async () => {
+        if (!canManageAnnouncements()) {
+          alert("Hanya Super Admin yang berwenang mengunggah pengumuman.");
+          return;
+        }
+        const title = (titleInput && titleInput.value || "").trim();
+        const desc = (descInput && descInput.value || "").trim();
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        if (!title) { alert("Judul pengumuman wajib diisi."); return; }
+        if (!file) { alert("Silakan pilih foto pengumuman terlebih dahulu."); return; }
+        if (!file.type || !file.type.startsWith("image/")) {
+          alert("File harus berupa gambar/foto.");
+          return;
+        }
+
+        const setStatus = (msg, isErr) => {
+          if (!statusEl) return;
+          statusEl.style.display = "block";
+          statusEl.textContent = msg;
+          statusEl.style.color = isErr ? "#991b1b" : "#0f5132";
+          statusEl.style.background = isErr ? "#fef2f2" : "#ecfdf5";
+          statusEl.style.borderColor = isErr ? "#fca5a5" : "#a7f3d0";
+        };
+
+        submitBtn.disabled = true;
+        try {
+          setStatus("Mengompres foto agar cepat dibuka di HP...", false);
+          const blob = await compressImageForAnnouncement(file);
+
+          setStatus("Mengunggah foto pengumuman ke server...", false);
+          const url = await uploadToCloudinary(blob);
+
+          setStatus("Menyimpan pengumuman ke Papan Beranda...", false);
+          const id = "ann_" + Date.now();
+          const docData = {
+            id,
+            title,
+            desc,
+            url,
+            createdAt: Date.now(),
+            by: "Super Admin"
+          };
+          if (typeof tnajDb === "undefined" || !tnajDb) {
+            throw new Error("Koneksi database Firestore belum siap.");
+          }
+          await tnajDb.collection(COL).doc(id).set(docData);
+          if (typeof showToast === "function") showToast("Pengumuman berhasil diterbitkan!");
+          if (modal) modal.style.display = "none";
+        } catch (err) {
+          setStatus("Gagal: " + (err && err.message ? err.message : err), true);
+        } finally {
+          submitBtn.disabled = false;
+        }
+      };
+    }
+
+    const lb = document.getElementById("annLightboxModal");
+    const lbClose = document.getElementById("btnCloseAnnLightbox");
+    if (lbClose && lb) lbClose.onclick = () => { lb.style.display = "none"; };
+    if (lb) lb.onclick = (e) => { if (e.target === lb) lb.style.display = "none"; };
+  }
+
+  function startFirestoreListener() {
+    if (annUnsub) return;
+    if (typeof tnajDb === "undefined" || !tnajDb) {
+      setTimeout(startFirestoreListener, 700);
+      return;
+    }
+    try {
+      annUnsub = tnajDb.collection(COL).orderBy("createdAt", "desc").onSnapshot(snap => {
+        annItems = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        renderAnnouncements();
+      }, () => {});
+    } catch (_) {}
+  }
+
+  bindEvents();
+  window.syncAnnouncementAuthUI();
+  startFirestoreListener();
 })();
 </script>
 </body>
