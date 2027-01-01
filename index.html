@@ -1635,9 +1635,9 @@ function setJSON(key, val) {
 function getSettings() {
   const local = getJSON(LS_KEYS.settings, { cloudName: "", uploadPreset: "" });
   if (cloudSettings && (cloudSettings.cloudName || cloudSettings.uploadPreset)) {
-    return { cloudName: cloudSettings.cloudName || "", uploadPreset: cloudSettings.uploadPreset || "" };
+    return { cloudName: cloudSettings.cloudName || "o94x2u71", uploadPreset: cloudSettings.uploadPreset || "tnaj_upload" };
   }
-  return local;
+  return { cloudName: local.cloudName || "o94x2u71", uploadPreset: local.uploadPreset || "tnaj_upload" };
 }
 
 function getAdminPin() {
@@ -2099,8 +2099,8 @@ function uploadToCloudinary(file, settings) {
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) {
         const pct = Math.round((e.loaded / e.total) * 100);
-        upProgressFill.style.width = pct + "%";
-        upStatus.textContent = `Mengunggah ke cloud... ${pct}%`;
+        if (upProgressFill) upProgressFill.style.width = pct + "%";
+        if (upStatus) upStatus.textContent = `Mengunggah ke cloud... ${pct}%`;
       }
     };
     xhr.onload = () => {
@@ -2523,10 +2523,14 @@ async function checkDuplicateMember(phoneNorm, noKholifah, excludeId) {
 }
 
 function saveMemberRecord(mem) {
-  const local = getJSON(MEM_KEYS.members, []);
-  const idx = local.findIndex(x => x.id === mem.id);
-  if (idx >= 0) local[idx] = mem; else local.push(mem);
-  setJSON(MEM_KEYS.members, local);
+  try {
+    const local = getJSON(MEM_KEYS.members, []);
+    const idx = local.findIndex(x => x.id === mem.id);
+    if (idx >= 0) local[idx] = mem; else local.push(mem);
+    setJSON(MEM_KEYS.members, local);
+  } catch (e) {
+    console.warn("Local cache full, saving straight to Firestore:", e);
+  }
   if (tnajDb) {
     return tnajDb.collection("tnaj_members").doc(mem.id).set(mem, { merge: true });
   }
@@ -2779,7 +2783,8 @@ document.getElementById("btnSubmitRegister").onclick = async () => {
     localStorage.setItem(MEM_KEYS.activeId, id);
     localStorage.setItem(MEM_KEYS.activePhone, phoneNorm);
     currentMember = mem;
-    openMemberGate("register");
+    _gateAdminBypass = false;
+    syncMemberGate();
     renderMembers();
     goToPage("home");
     showToast("Alhamdulillah, data tersimpan! Silakan install APK TNAJ.");
@@ -2788,7 +2793,7 @@ document.getElementById("btnSubmitRegister").onclick = async () => {
     }, 600);
   } catch (err) {
     console.error(err);
-    msgEl.textContent = "Gagal menyimpan data. Periksa koneksi internet Anda dan coba lagi.";
+    msgEl.textContent = "Gagal menyimpan data: " + (err && err.message ? err.message : String(err));
   } finally {
     btn.disabled = false;
     btn.textContent = "Simpan & Masuk Beranda";
