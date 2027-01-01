@@ -1057,9 +1057,9 @@
           <button type="button" class="btn btn-navy btn-block" id="btnSaveSelfCode" style="margin-top:10px;">Simpan Kode Akses Baru</button>
         </div>
 
-        <div class="card" id="adminShareLinkCard">
+        <div class="card" id="adminShareLinkCard" style="display:none;">
           <h3 class="section-title" style="font-size:14.5px;">🔗 Link Pendaftaran Anggota (Khusus Admin)</h3>
-          <p class="muted" style="margin:0 0 8px;">Bagikan link resmi ini hanya kepada anggota yang sudah terdaftar. Hanya tampil di dalam Panel Admin.</p>
+          <p class="muted" style="margin:0 0 8px;">Bagikan link resmi ini hanya kepada anggota yang sudah terdaftar. Hanya tampil di halaman Super Admin.</p>
           <input type="text" id="adminAppLinkInput" value="https://tnaj-official.vercel.app/" readonly style="background:#f8fafc;font-weight:700;color:var(--navy);margin-bottom:8px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button type="button" class="btn btn-navy" id="btnCopyAdminLink">📋 Salin Link</button>
@@ -1797,6 +1797,8 @@ function syncAdminUI() {
   document.getElementById("adminLoginCard").style.display = (!hasAnyAdmin && !maint) ? "block" : "none";
   document.getElementById("adminPanelContent").style.display = hasAnyAdmin ? "block" : "none";
   document.getElementById("superAdminOnlyCard").style.display = isSuperAdmin ? "block" : "none";
+  const shareLinkCard = document.getElementById("adminShareLinkCard");
+  if (shareLinkCard) shareLinkCard.style.display = isSuperAdmin ? "block" : "none";
 
   const selfCard = document.getElementById("orgSelfCodeCard");
   if (selfCard) selfCard.style.display = isOrgLoggedIn() ? "block" : "none";
