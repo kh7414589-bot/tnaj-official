@@ -907,6 +907,15 @@
           </div>
 
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <a href="https://tnaj-official.vercel.app/sk-tnaj-89-2026.pdf" target="_blank" rel="noopener" style="flex:1;min-width:140px;background:#b45309;color:#ffffff;text-decoration:none;text-align:center;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;">&#128196; Buka / Unduh PDF Asli</a>
+            <button type="button" id="btnPreviewSkPdf" style="flex:1;min-width:140px;background:#1b3b7a;color:#ffffff;border:none;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;">&#128065; Lihat Dokumen PDF</button>
+          </div>
+
+          <div id="skPdfPreviewWrap" style="display:none;margin-top:10px;border:1.5px solid #c9972c;border-radius:8px;overflow:hidden;background:#f8fafc;">
+            <iframe id="skPdfIframe" data-src="https://docs.google.com/gview?url=https%3A%2F%2Ftnaj-official.vercel.app%2Fsk-tnaj-89-2026.pdf&embedded=true" style="width:100%;height:480px;border:0;display:block;" title="Pratinjau SK TNAJ 89/SK/M/XII/2026"></iframe>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
             <button type="button" id="btnCopySkText" style="flex:1;min-width:120px;background:#0f5132;color:#ffffff;border:none;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;">&#128203; Salin Teks SK</button>
             <button type="button" id="btnShareSkWa" style="flex:1;min-width:120px;background:#16a34a;color:#ffffff;border:none;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;">&#128172; Bagikan ke WA</button>
           </div>
@@ -4247,7 +4256,9 @@ syncQuickResumeUI();
     "",
     "Bandar Rejo, 1 Desember 2026",
     "BUYA DR. SYEKH MUHAMMAD NUR ALI AL KHOLIDI, S.Ag., M.Hum",
-    "MURSYID / PIMPINAN TNAJ"
+    "MURSYID / PIMPINAN TNAJ",
+    "",
+    "Unduh SK Asli (PDF): https://tnaj-official.vercel.app/sk-tnaj-89-2026.pdf"
   ].join("\n");
 
   const toggleBtn = document.getElementById("btnToggleSkBody");
@@ -4275,6 +4286,20 @@ syncQuickResumeUI();
       } else {
         window.prompt("Salin teks SK berikut:", SK_TEXT);
       }
+    });
+  }
+
+  const previewBtn = document.getElementById("btnPreviewSkPdf");
+  const previewWrap = document.getElementById("skPdfPreviewWrap");
+  const pdfIframe = document.getElementById("skPdfIframe");
+  if (previewBtn && previewWrap && pdfIframe) {
+    previewBtn.addEventListener("click", function() {
+      const hidden = previewWrap.style.display === "none";
+      if (hidden && !pdfIframe.getAttribute("src")) {
+        pdfIframe.setAttribute("src", pdfIframe.getAttribute("data-src"));
+      }
+      previewWrap.style.display = hidden ? "block" : "none";
+      previewBtn.innerHTML = hidden ? "&#10006; Sembunyikan PDF" : "&#128065; Lihat Dokumen PDF";
     });
   }
 
