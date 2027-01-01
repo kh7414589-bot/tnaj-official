@@ -1227,7 +1227,7 @@
         </div>
 
         <div id="regKajiWrap">
-          <label class="fld" for="regKaji">Jika belum Kholifah, apa nama kajinya?</label>
+          <label class="fld" for="regKaji">Kaji apa?</label>
           <input type="text" id="regKaji" placeholder="Contoh: Ismu Dzat (Dzikir 5000x)">
         </div>
 
@@ -1396,8 +1396,9 @@
           <input type="number" id="emTahunSM" inputmode="numeric">
         </div>
       </div>
-      <label class="fld" for="emKaji">Kaji</label>
+      <label class="fld" for="emKaji">Kaji apa?</label>
       <input type="text" id="emKaji" placeholder="Contoh: Ismu Dzat (Dzikir 5000x)">
+      <div id="emKajiLockNote" class="muted" style="font-size:11px;margin-top:3px;display:none;color:#b45309;font-weight:700;">🔒 Kaji sudah terkunci otomatis. Kolom kaji terbuka kembali untuk input kaji baru saat Anda mendaftar suluk.</div>
       <label class="fld" for="emUpgradeDate">Tanggal Pengangkatan / Bai'at</label>
       <input type="text" id="emUpgradeDate" placeholder="Contoh: 1 Januari 2027">
       <label class="fld" for="emUpgradeLoc">Lokasi Pengangkatan</label>
@@ -1443,6 +1444,17 @@
       <input type="number" id="rsPrice" inputmode="numeric" placeholder="Contoh: 150000" value="0">
       <label class="fld" for="rsSchedule">Jadwal / Keterangan (opsional)</label>
       <input type="text" id="rsSchedule" placeholder="Contoh: Suluk 10 Hari • Gelombang Ramadhan">
+      <div class="grid-2" style="margin-top:4px;">
+        <div>
+          <label class="fld" for="rsStartDate">Tanggal Mulai Suluk</label>
+          <input type="date" id="rsStartDate">
+        </div>
+        <div>
+          <label class="fld" for="rsEndDate">Tanggal Berakhir Suluk</label>
+          <input type="date" id="rsEndDate">
+        </div>
+      </div>
+      <div class="muted" style="font-size:11px;margin-top:3px;">Jika tanggal berakhir sudah lewat, pendaftaran &amp; data peserta otomatis terkunci.</div>
             <div style="margin-top:10px;padding:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;">
         <div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:6px;">📍 Penguncian GPS Scan Barcode (Default: 1 Meter)</div>
         <button type="button" class="btn btn-navy btn-block" id="btnCaptureRsGps" style="padding:8px;font-size:12px;background:#15803d;">📍 Ambil Titik GPS Lokasi Ini</button>
@@ -3116,7 +3128,13 @@ function openEditMemberModal(id) {
   document.getElementById("emStatus").value = m.status || "jamaah";
   document.getElementById("emNoKholifah").value = m.noKholifah || "";
   document.getElementById("emTahunSM").value = m.tahunSM || "";
-  document.getElementById("emKaji").value = m.kaji || "";
+  const kajiInp = document.getElementById("emKaji");
+  const kajiNote = document.getElementById("emKajiLockNote");
+  kajiInp.value = m.kaji || "";
+  const shouldLockKaji = !isNew && !!String(m.kaji || "").trim() && !isAdmin && !isSuperAdmin;
+  kajiInp.readOnly = shouldLockKaji;
+  kajiInp.style.background = shouldLockKaji ? "#f1f5f9" : "#fff";
+  if (kajiNote) kajiNote.style.display = shouldLockKaji ? "block" : "none";
   document.getElementById("emUpgradeDate").value = m.upgradeDate || "";
   document.getElementById("emUpgradeLoc").value = m.upgradeLokasi || "";
   document.getElementById("emByKholifah").value = m.byKholifah || "";
@@ -3166,7 +3184,7 @@ document.getElementById("btnSaveMemberEdit").onclick = async () => {
       status,
       noKholifah: status === "kholifah" ? document.getElementById("emNoKholifah").value.trim() : "",
       tahunSM: document.getElementById("emTahunSM").value.trim(),
-      kaji: document.getElementById("emKaji").value.trim(),
+      kaji: (existing.kaji && !isAdmin && !isSuperAdmin) ? existing.kaji : document.getElementById("emKaji").value.trim(),
       upgradeDate: document.getElementById("emUpgradeDate").value.trim(),
       upgradeLokasi: document.getElementById("emUpgradeLoc").value.trim(),
       byKholifah: document.getElementById("emByKholifah").value.trim(),
@@ -3297,6 +3315,27 @@ function saveSulukReg(r) {
   setJSON(SULUK_KEYS.regs, local);
   if (tnajDb) return tnajDb.collection("tnaj_suluk_regs").doc(r.id).set(r, { merge: true });
   return Promise.resolve();
+}
+
+
+function getTodayYMD() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function isSulukEnded(houseOrReg) {
+  const end = String(houseOrReg && houseOrReg.endDate || "").trim();
+  if (!end) return false;
+  return getTodayYMD() > end;
+}
+function formatSulukDateRange(h) {
+  if (!h) return "";
+  const s = h.startDate ? formatDate(h.startDate) : "";
+  const e = h.endDate ? formatDate(h.endDate) : "";
+  if (s && e) return `${s} s/d ${e}`;
+  if (e) return `Berakhir ${e}`;
+  if (s) return `Mulai ${s}`;
+  return "";
 }
 
 function formatRupiah(n) {
@@ -3483,6 +3522,8 @@ async function handleScannedSulukCode(rawText) {
     return;
   }
 
+  const ended = isSulukEnded(house);
+  const dateRangeTxt = formatSulukDateRange(house);
   const hasGps = (house.lat !== null && house.lat !== undefined && house.lng !== null && house.lng !== undefined && !isNaN(Number(house.lat)) && !isNaN(Number(house.lng)));
   const maxRadius = Math.max(1, Number(house.gpsRadius || 1));
   _lastSulukGps = null;
@@ -3494,6 +3535,8 @@ async function handleScannedSulukCode(rawText) {
       <div style="font-size:16px;font-weight:900;color:var(--navy);margin-top:4px;">${esc(house.name)}</div>
       <div class="muted" style="font-size:12px;">📍 ${esc(house.location || "-")}</div>
       ${house.schedule ? `<div class="muted" style="font-size:12px;margin-top:2px;">🗓️ ${esc(house.schedule)}</div>` : ""}
+      ${dateRangeTxt ? `<div class="muted" style="font-size:12px;margin-top:2px;">📅 ${esc(dateRangeTxt)}</div>` : ""}
+      ${ended ? `<div style="margin-top:6px;padding:8px;border-radius:8px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:800;">🔒 Suluk sudah berakhir (${esc(formatDate(house.endDate))}). Pendaftaran &amp; perubahan data terkunci otomatis.</div>` : ""}
       <div style="margin:10px 0;">
         <span style="font-size:12px;color:#334155;">Biaya Suluk: </span>
         <span class="suluk-price">${esc(formatRupiah(house.fee))}</span>
@@ -3501,10 +3544,14 @@ async function handleScannedSulukCode(rawText) {
       <div id="sulukGpsCheckBox" style="padding:8px;border-radius:8px;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;margin-bottom:8px;">
         ${hasGps ? "🛰️ Mengecek jarak GPS (maksimal " + maxRadius + " meter)..." : "ℹ️ Titik GPS Rumah Suluk belum dikunci oleh panitia."}
       </div>
-      <div style="font-size:11.5px;color:#475569;margin-bottom:8px;">
-        Peserta: <b>${esc(currentMember.name)}</b> • Kaji: <b>${esc(currentMember.kaji || currentMember.status)}</b>
+      <div style="font-size:11.5px;color:#475569;margin-bottom:6px;">
+        Peserta: <b>${esc(currentMember.name)}</b> • Kaji sebelumnya: <b>${esc(currentMember.kaji || "-")}</b>
       </div>
-      <button type="button" id="btnConfirmSulukReg" class="btn btn-gold btn-block" ${hasGps ? "disabled" : ""} onclick="submitSulukRegistration('${esc(house.id)}')">Daftar Suluk Sekarang (Menunggu ACC Panitia)</button>
+      <div style="margin-bottom:8px;">
+        <label class="fld" for="sulukNewKajiInput" style="margin-top:2px;">Kaji apa? (terbuka untuk input kaji baru saat suluk)</label>
+        <input type="text" id="sulukNewKajiInput" ${ended ? "readonly style=\"background:#f1f5f9;\"" : ""} value="${esc(currentMember.kaji || "")}" placeholder="Tulis kaji baru yang diikuti saat suluk">
+      </div>
+      <button type="button" id="btnConfirmSulukReg" class="btn btn-gold btn-block" ${(hasGps || ended) ? "disabled" : ""} onclick="submitSulukRegistration('${esc(house.id)}')">Daftar Suluk Sekarang (Menunggu ACC Panitia)</button>
       ${hasGps ? `<button type="button" class="btn btn-navy btn-block" style="margin-top:6px;padding:8px;font-size:12px;" onclick="handleScannedSulukCode('${esc(txt)}')">🔄 Cek Ulang GPS</button>` : ""}
     </div>`;
 
@@ -3520,7 +3567,7 @@ async function handleScannedSulukCode(rawText) {
           box.style.background = "#dcfce7"; box.style.color = "#166534";
           box.innerHTML = `✅ <b>Lokasi GPS Sesuai!</b> Jarak Anda: <b>${dist.toFixed(1)} meter</b> (maks. ${maxRadius} m • akurasi ±${Math.round(c.accuracy || 0)} m).`;
         }
-        if (regBtn) regBtn.disabled = false;
+        if (regBtn && !ended) regBtn.disabled = false;
       } else {
         if (box) {
           box.style.background = "#fee2e2"; box.style.color = "#991b1b";
@@ -3547,6 +3594,7 @@ window.submitSulukRegistration = async function(houseId) {
   }
   const house = getSulukHouses().find(h => h.id === houseId);
   if (!house) return;
+  if (isSulukEnded(house)) { showToast("Suluk sudah berakhir — pendaftaran terkunci otomatis."); return; }
   const dup = getSulukRegs().find(r => r.sulukId === houseId && r.memberId === currentMember.id && r.status === "pending");
   if (dup) {
     showToast("Anda sudah mendaftar di Rumah Suluk ini dan sedang menunggu ACC.");
@@ -3558,6 +3606,8 @@ window.submitSulukRegistration = async function(houseId) {
     sulukName: house.name,
     sulukLocation: house.location || "",
     schedule: house.schedule || "",
+    startDate: house.startDate || "",
+    endDate: house.endDate || "",
     fee: Number(house.fee || 0),
     memberId: currentMember.id,
     memberName: currentMember.name,
@@ -3567,7 +3617,8 @@ window.submitSulukRegistration = async function(houseId) {
     memberAddress: formatAddress(currentMember),
     memberStatus: currentMember.status || "jamaah",
     memberNoKholifah: currentMember.noKholifah || "",
-    memberKaji: currentMember.kaji || "",
+    kajiSebelumnya: currentMember.kaji || "",
+    memberKaji: (document.getElementById("sulukNewKajiInput")?.value.trim() || currentMember.kaji || ""),
     status: "pending",
     cancelReason: "",
     approvedBy: "",
@@ -3627,7 +3678,7 @@ function renderSulukPanitia() {
             </div>
             <span class="member-badge ${stCls}">${stTxt}</span>
           </div>
-          ${r.status === "pending" ? `
+          ${(r.status === "pending" && (!isSulukEnded(h) || isSuperAdmin)) ? `
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
               <button type="button" class="btn btn-navy" style="padding:7px;font-size:12px;background:#15803d;" onclick="approveSulukReg('${esc(r.id)}')">✅ ACC</button>
               <button type="button" class="btn btn-danger" style="padding:7px;font-size:12px;" onclick="openCancelSulukModal('${esc(r.id)}')">❌ Batal</button>
@@ -3642,6 +3693,8 @@ function renderSulukPanitia() {
             <h3 class="section-title" style="margin:0;">${esc(h.name)}</h3>
             <div class="muted" style="font-size:12px;">📍 ${esc(h.location || "-")}</div>
             ${h.schedule ? `<div class="muted" style="font-size:12px;">🗓️ ${esc(h.schedule)}</div>` : ""}
+            ${formatSulukDateRange(h) ? `<div class="muted" style="font-size:12px;">📅 ${esc(formatSulukDateRange(h))}</div>` : ""}
+            ${isSulukEnded(h) ? `<span class="member-badge st-batal" style="margin-top:4px;">🔒 Suluk Berakhir — Data Terkunci</span>` : (h.endDate ? `<span class="member-badge st-acc" style="margin-top:4px;">✅ Periode Aktif</span>` : "")}
           </div>
           <span class="suluk-price">${esc(formatRupiah(h.fee))}</span>
         </div>
@@ -3682,6 +3735,8 @@ document.getElementById("btnOpenAddRumahSuluk").onclick = () => {
   document.getElementById("rsLocation").value = "";
   document.getElementById("rsPrice").value = "0";
   document.getElementById("rsSchedule").value = "";
+  document.getElementById("rsStartDate").value = "";
+  document.getElementById("rsEndDate").value = "";
   document.getElementById("rsLat").value = "";
   document.getElementById("rsLng").value = "";
   document.getElementById("rsRadius").value = "1";
@@ -3699,6 +3754,8 @@ window.editRumahSulukPrice = function(id) {
   document.getElementById("rsLocation").value = h.location || "";
   document.getElementById("rsPrice").value = Number(h.fee || 0);
   document.getElementById("rsSchedule").value = h.schedule || "";
+  document.getElementById("rsStartDate").value = h.startDate || "";
+  document.getElementById("rsEndDate").value = h.endDate || "";
   document.getElementById("rsLat").value = (h.lat !== undefined && h.lat !== null && h.lat !== "") ? h.lat : "";
   document.getElementById("rsLng").value = (h.lng !== undefined && h.lng !== null && h.lng !== "") ? h.lng : "";
   document.getElementById("rsRadius").value = (Number(h.gpsRadius) > 0) ? h.gpsRadius : 1;
@@ -3720,6 +3777,8 @@ document.getElementById("btnSaveRumahSuluk").onclick = async () => {
     location,
     fee,
     schedule,
+    startDate: document.getElementById("rsStartDate").value || "",
+    endDate: document.getElementById("rsEndDate").value || "",
     lat: document.getElementById("rsLat").value.trim() ? Number(document.getElementById("rsLat").value.trim()) : null,
     lng: document.getElementById("rsLng").value.trim() ? Number(document.getElementById("rsLng").value.trim()) : null,
     gpsRadius: Math.max(1, Number(document.getElementById("rsRadius").value || 1)),
@@ -3803,8 +3862,16 @@ window.approveSulukReg = async function(regId) {
     cancelReason: "",
     updatedAt: new Date().toISOString()
   }));
+  if (r.memberId && r.memberKaji) {
+    const mem = getAllMembers().find(m => m.id === r.memberId);
+    if (mem) {
+      const updatedMem = Object.assign({}, mem, { kaji: r.memberKaji, updatedAt: new Date().toISOString() });
+      await saveMemberRecord(updatedMem);
+      if (currentMember && currentMember.id === mem.id) currentMember = updatedMem;
+    }
+  }
   renderSulukPage();
-  showToast("Peserta suluk di-ACC!");
+  showToast("Peserta suluk di-ACC & kaji diperbarui!");
 };
 
 window.openCancelSulukModal = function(regId) {
