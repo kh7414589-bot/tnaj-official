@@ -714,19 +714,34 @@
 
   <div class="toast" id="toast"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // =========================================================================
 // KONFIGURASI MANDIRI (100% TERPISAH DARI TOKO MODERN)
 // Isi bagian Firebase di bawah ini nanti setelah project Firebase baru dibuat.
 // =========================================================================
 const TNAJ_FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyByNP0Juk39YH5CJBVKuJ11JomkNBDd7kc",
+  authDomain: "tnaj-official.firebaseapp.com",
+  projectId: "tnaj-official",
+  storageBucket: "tnaj-official.firebasestorage.app",
+  messagingSenderId: "775795232908",
+  appId: "1:775795232908:web:66591d4d60d857cf79aba9"
 };
+
+let tnajDb = null;
+let cloudFeed = [];
+let cloudOrg = null;
+let cloudSettings = null;
+try {
+  if (window.firebase && TNAJ_FIREBASE_CONFIG.projectId) {
+    if (!firebase.apps.length) firebase.initializeApp(TNAJ_FIREBASE_CONFIG);
+    tnajDb = firebase.firestore();
+  }
+} catch (e) {
+  console.warn("Firebase init skipped:", e);
+}
 
 // Penyimpanan lokal (agar fitur langsung bisa diuji coba di HP sebelum cloud dipasang)
 const LS_KEYS = {
@@ -787,7 +802,11 @@ function setJSON(key, val) {
 }
 
 function getSettings() {
-  return getJSON(LS_KEYS.settings, { cloudName: "", uploadPreset: "" });
+  const local = getJSON(LS_KEYS.settings, { cloudName: "", uploadPreset: "" });
+  if (cloudSettings && (cloudSettings.cloudName || cloudSettings.uploadPreset)) {
+    return { cloudName: cloudSettings.cloudName || "", uploadPreset: cloudSettings.uploadPreset || "" };
+  }
+  return local;
 }
 
 function getAdminPin() {
@@ -925,6 +944,9 @@ document.getElementById("btnSaveSettings").onclick = () => {
   const uploadPreset = document.getElementById("cldPreset").value.trim();
   const newPin = document.getElementById("newAdminPin").value.trim();
   setJSON(LS_KEYS.settings, { cloudName, uploadPreset });
+  if (tnajDb) {
+    tnajDb.collection("tnaj_config").doc("settings").set({ cloudName, uploadPreset, updatedAt: new Date().toISOString() }, { merge: true }).catch(()=>{});
+  }
   if (newPin.length >= 4) {
     localStorage.setItem(LS_KEYS.pin, newPin);
     document.getElementById("newAdminPin").value = "";
@@ -935,7 +957,14 @@ document.getElementById("btnSaveSettings").onclick = () => {
 // ===== RENDER FEED FOTO & VIDEO =====
 async function renderFeed() {
   const wrap = document.getElementById("feedList");
-  const all = getJSON(LS_KEYS.feed, []);
+  const localAll = getJSON(LS_KEYS.feed, []).filter(x => !x.url);
+  const mergedMap = new Map();
+  cloudFeed.forEach(x => mergedMap.set(x.id, x));
+  localAll.forEach(x => { if (!mergedMap.has(x.id)) mergedMap.set(x.id, x); });
+  if (!cloudFeed.length) {
+    getJSON(LS_KEYS.feed, []).forEach(x => { if (!mergedMap.has(x.id)) mergedMap.set(x.id, x); });
+  }
+  const all = Array.from(mergedMap.values()).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
   const items = currentFilter === "all" ? all : all.filter(x => x.type === currentFilter);
 
   if (!items.length) {
@@ -997,6 +1026,10 @@ window.deleteFeedItem = async function(id) {
   const target = all.find(x => x.id === id);
   if (target && target.localId) await deleteLocalBlob(target.localId);
   setJSON(LS_KEYS.feed, all.filter(x => x.id !== id));
+  if (tnajDb) {
+    try { await tnajDb.collection("tnaj_feed").doc(id).delete(); } catch (e) {}
+  }
+  cloudFeed = cloudFeed.filter(x => x.id !== id);
   renderFeed();
   showToast("Kiriman dihapus");
 };
@@ -1100,17 +1133,24 @@ document.getElementById("btnSubmitUpload").onclick = async () => {
       upProgressFill.style.width = "100%";
     }
 
-    const all = getJSON(LS_KEYS.feed, []);
-    all.unshift({
-      id: "post_" + Date.now(),
+    const postId = "post_" + Date.now();
+    const postObj = {
+      id: postId,
       type,
       title,
       desc,
       url: cloudUrl,
       localId,
       createdAt: new Date().toISOString()
-    });
+    };
+    const all = getJSON(LS_KEYS.feed, []);
+    all.unshift(postObj);
     setJSON(LS_KEYS.feed, all);
+    if (cloudUrl && tnajDb) {
+      await tnajDb.collection("tnaj_feed").doc(postId).set({
+        id: postId, type, title, desc, url: cloudUrl, createdAt: postObj.createdAt
+      });
+    }
     uploadModal.classList.remove("open");
     currentFilter = "all";
     document.querySelectorAll(".filter-pill").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
@@ -1126,9 +1166,17 @@ document.getElementById("btnSubmitUpload").onclick = async () => {
 
 // ===== SUSUNAN KEPENGURUSAN =====
 function getOrgList() {
+  if (Array.isArray(cloudOrg) && cloudOrg.length) return cloudOrg;
   const saved = getJSON(LS_KEYS.org, null);
   if (Array.isArray(saved) && saved.length) return saved;
   return DEFAULT_ORG;
+}
+function persistOrg(list) {
+  cloudOrg = list;
+  persistOrg(list);
+  if (tnajDb) {
+    tnajDb.collection("tnaj_config").doc("org").set({ items: list, updatedAt: new Date().toISOString() }, { merge: true }).catch(()=>{});
+  }
 }
 
 function renderOrg() {
@@ -1182,7 +1230,7 @@ window.editOrg = function(id) {
 
 window.deleteOrg = function(id) {
   if (!confirm("Hapus pengurus ini?")) return;
-  setJSON(LS_KEYS.org, getOrgList().filter(x => x.id !== id));
+  persistOrg(getOrgList().filter(x => x.id !== id));
   renderOrg();
   showToast("Data pengurus dihapus");
 };
@@ -1216,8 +1264,30 @@ function openLightbox(src) {
 }
 lightbox.onclick = () => lightbox.classList.remove("open");
 
-// ===== INIT =====
+// ===== INIT + REAL-TIME FIRESTORE SYNC =====
 syncAdminUI();
+if (tnajDb) {
+  tnajDb.collection("tnaj_feed").orderBy("createdAt", "desc").onSnapshot(snap => {
+    cloudFeed = snap.docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+    renderFeed();
+  }, err => console.warn("Feed sync:", err));
+  tnajDb.collection("tnaj_config").doc("org").onSnapshot(doc => {
+    if (doc.exists && Array.isArray((doc.data() || {}).items)) {
+      cloudOrg = doc.data().items;
+      setJSON(LS_KEYS.org, cloudOrg);
+      renderOrg();
+    }
+  }, err => console.warn("Org sync:", err));
+  tnajDb.collection("tnaj_config").doc("settings").onSnapshot(doc => {
+    if (doc.exists) {
+      cloudSettings = doc.data() || {};
+      if (isAdmin) {
+        document.getElementById("cldName").value = cloudSettings.cloudName || "";
+        document.getElementById("cldPreset").value = cloudSettings.uploadPreset || "";
+      }
+    }
+  }, err => console.warn("Settings sync:", err));
+}
 </script>
 </body>
 </html>
