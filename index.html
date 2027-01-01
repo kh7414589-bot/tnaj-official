@@ -930,7 +930,7 @@
 
     <!-- HALAMAN: PROFIL SAYA & NAIK KHOLIFAH -->
     <section class="page" id="page-profil">
-      <div class="card card-gold" id="myProfileCard"></div>
+      <div class="card" id="myProfileCard" style="background:#ffffff;color:#0f172a;border:2px solid var(--gold);"></div>
     </section>
 
         <!-- HALAMAN: RUMAH SULUK (SCAN BARCODE, PANITIA & REKAP) -->
@@ -2926,9 +2926,13 @@ function renderMembers() {
     return;
   }
 
+  const isPrivilegedViewer = isSuperAdmin || (typeof isUserMursyid === "function" && isUserMursyid());
+
   wrap.innerHTML = filtered.map(m => {
+    const isSelf = !!(currentMember && currentMember.id === m.id);
+    const canSeePrivate = isPrivilegedViewer || isSelf;
     const initial = (String(m.name || "A").trim()[0] || "A").toUpperCase();
-    const avatarHtml = m.photoUrl
+    const avatarHtml = (canSeePrivate && m.photoUrl)
       ? `<img src="${esc(m.photoUrl)}" class="member-avatar" style="cursor:pointer;" onclick="openLightbox('${esc(m.photoUrl)}')" alt="${esc(m.name)}">`
       : `<div class="member-avatar">${esc(initial)}</div>`;
     const badgeCls = m.status === "kholifah" ? "badge-kholifah" : (m.status === "syarifah" ? "badge-syarifah" : "badge-jamaah");
@@ -2937,15 +2941,21 @@ function renderMembers() {
       : (m.status === "syarifah" ? `Syarifah${m.tahunSM ? " (" + m.tahunSM + ")" : ""}` : "Jamaah");
 
     const lines = [];
-    if (m.tahunSM && m.status === "kholifah") lines.push(`Tahun Syeckh Muda: <b>${esc(m.tahunSM)}</b>`);
-    if (m.kaji) lines.push(`Kaji: <b>${esc(m.kaji)}</b>`);
-    const addr = formatAddress(m);
-    if (addr) lines.push(`📍 ${esc(addr)}`);
-    if (m.baiatDateTime) lines.push(`🕰️ Bai'at: ${esc(formatDateTimeIndo(m.baiatDateTime))}`);
-    if (m.upgradeDate) lines.push(`📅 Diangkat: ${esc(m.upgradeDate)}${m.upgradeLokasi ? " • " + esc(m.upgradeLokasi) : ""}`);
-    if (m.byKholifah) lines.push(`👤 Oleh Kholifah: ${esc(m.byKholifah)}`);
+    if (canSeePrivate) {
+      if (m.phoneDisplay || m.phone) lines.push(`📱 ${esc(m.phoneDisplay || m.phone)}`);
+      if (m.tahunSM && m.status === "kholifah") lines.push(`Tahun Syeckh Muda: <b>${esc(m.tahunSM)}</b>`);
+      if (m.kaji) lines.push(`Kaji: <b>${esc(m.kaji)}</b>`);
+      const addr = formatAddress(m);
+      if (addr) lines.push(`📍 ${esc(addr)}`);
+      if (m.baiatDateTime) lines.push(`🕰️ Bai'at: ${esc(formatDateTimeIndo(m.baiatDateTime))}`);
+      if (m.upgradeDate) lines.push(`📅 Diangkat: ${esc(m.upgradeDate)}${m.upgradeLokasi ? " • " + esc(m.upgradeLokasi) : ""}`);
+      if (m.byKholifah) lines.push(`👤 Oleh Kholifah: ${esc(m.byKholifah)}`);
+    } else {
+      if (m.status === "kholifah" && m.noKholifah) lines.push(`No. Kholifah: <b>#${esc(m.noKholifah)}</b>`);
+      if (m.status === "syarifah" && m.tahunSM) lines.push(`Tahun menjadi Syarifah: <b>${esc(m.tahunSM)}</b>`);
+    }
 
-    const canEdit = isAdmin || isSuperAdmin;
+    const canEdit = isSuperAdmin || (typeof isUserMursyid === "function" && isUserMursyid());
     const actionsHtml = canEdit ? `
       <div class="member-actions">
         <button type="button" class="btn-sm btn-edit-sm" onclick="openEditMemberModal('${esc(m.id)}')">Edit Data</button>
@@ -3007,10 +3017,10 @@ function renderMyProfile() {
       <div>
         <div class="member-name" style="font-size:16px;">${esc(m.name)}</div>
         <span class="member-badge ${m.status === "kholifah" ? "badge-kholifah" : (m.status === "syarifah" ? "badge-syarifah" : "badge-jamaah")}">${esc(badgeTxt)}</span>
-        <div class="muted" style="font-size:12px;margin-top:4px;">📱 ${esc(m.phoneDisplay || m.phone || "-")}</div>
+        <div style="color:#334155;font-size:12.5px;font-weight:700;margin-top:4px;">📱 ${esc(m.phoneDisplay || m.phone || "-")}</div>
       </div>
     </div>
-    <div class="member-meta" style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:12.5px;">
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:12.5px;color:#1e293b;line-height:1.6;">
       <b>Alamat:</b> ${esc(formatAddress(m) || "-")}<br>
       ${m.tahunSM ? `<b>Tahun Syeckh Muda / Syarifah:</b> ${esc(m.tahunSM)}<br>` : ""}
       ${m.kaji ? `<b>Kaji:</b> ${esc(m.kaji)}<br>` : ""}
