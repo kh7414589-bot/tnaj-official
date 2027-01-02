@@ -816,11 +816,10 @@
       <button type="button" class="nav-item" data-page="profil">🪪 Profil Saya &amp; Status</button>
       <button type="button" class="nav-item" data-page="pengurus">🏛️ Susunan Kepengurusan</button>
       <button type="button" class="nav-item" data-page="suluk">🕌 Rumah Suluk</button>
+      <button type="button" class="nav-item" data-page="infaq">🤲 Infaq &amp; Shodaqoh</button>
       <div class="nav-sep"></div>
-      <button type="button" class="nav-item" data-page="katalog">🛍️ Produk &amp; Layanan Digital</button>
-      <button type="button" class="nav-item" data-page="ppob">📱 Transaksi Harian (PPOB)</button>
-      <button type="button" class="nav-item" data-page="afiliasi">🤝 Program Afiliasi &amp; Rekanan</button>
-      <button type="button" class="nav-item" data-page="donasi">💳 Info Pembayaran &amp; QRIS</button>
+      <button type="button" class="nav-item" data-page="toko">🛒 TOKO TNAJ</button>
+      <button type="button" class="nav-item" data-page="mudharobah">🤝 Program Mudharobah (Bagi Hasil)</button>
       <div class="nav-sep"></div>
       <button type="button" class="nav-item" data-page="admin">⚙️ Panel Admin &amp; Pengaturan</button>
       <button type="button" class="nav-item" id="btnDrawerLogout" style="color:#b91c1c;display:none;">🚪 Keluar (Logout)</button>
@@ -1115,6 +1114,174 @@
         <h2 class="section-title">💳 Info Pembayaran &amp; QRIS</h2>
         <p class="muted">Tampilkan QRIS resmi atau nomor rekening yayasan/organisasi sendiri di halaman ini.</p>
         <div class="empty-state">Admin dapat mengunggah gambar QRIS dan nomor rekening resmi di tahap konfigurasi berikutnya.</div>
+      </div>
+    </section>
+
+    
+    <!-- HALAMAN: INFAQ & SHODAQOH -->
+    <section class="page" id="page-infaq">
+      <div class="card card-gold" style="background:#ffffff;color:#111827;border:2px solid #c9972c;padding:0;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#0b3d26 0%,#0f5132 100%);color:#fff;padding:12px 14px;border-bottom:2px solid #c9972c;">
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#f5d06f;text-transform:uppercase;">&#129330; Pencatatan Resmi</div>
+          <h1 style="font-size:16px;font-weight:800;margin:2px 0 0;color:#fff;">Daftar Infaq &amp; Shodaqoh</h1>
+          <div style="font-size:11.5px;color:#d1fae5;margin-top:2px;">Catat infaq/shodaqoh uang atau barang. Data otomatis terkunci setelah disimpan.</div>
+        </div>
+        <div style="padding:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="background:#ecfdf5;border:1.5px solid #059669;border-radius:10px;padding:10px;text-align:center;">
+              <div style="font-size:10.5px;font-weight:700;color:#065f46;text-transform:uppercase;">Total Uang</div>
+              <div id="infaqStatUang" style="font-size:15px;font-weight:800;color:#0f5132;margin-top:2px;">Rp 0</div>
+            </div>
+            <div style="background:#fffbeb;border:1.5px solid #c9972c;border-radius:10px;padding:10px;text-align:center;">
+              <div style="font-size:10.5px;font-weight:700;color:#92400e;text-transform:uppercase;">Data Barang</div>
+              <div id="infaqStatBarang" style="font-size:15px;font-weight:800;color:#78350f;margin-top:2px;">0 Kiriman</div>
+            </div>
+          </div>
+
+          <div id="infaqLoginNotice" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:600;margin-bottom:10px;text-align:center;">
+            &#128274; Silakan login / daftarkan diri sebagai jamaah terlebih dahulu untuk mencatat infaq &amp; shodaqoh.
+          </div>
+
+          <button type="button" id="btnToggleInfaqForm" style="width:100%;background:linear-gradient(135deg,#1b3b7a 0%,#2753a6 100%);color:#fff;border:1px solid #153066;border-radius:10px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer;">
+            &#10133; Tambah Data Infaq / Shodaqoh
+          </button>
+
+          <form id="infaqForm" style="display:none;margin-top:12px;padding-top:12px;border-top:1.5px solid #e5e7eb;display:none;flex-direction:column;gap:9px;">
+            <div>
+              <label for="infaqTypeSelect" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:3px;">Jenis Infaq / Shodaqoh *</label>
+              <select id="infaqTypeSelect" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;color:#111827;background:#f8fafc;">
+                <option value="uang">Uang (Transfer / Tunai)</option>
+                <option value="barang">Barang</option>
+              </select>
+            </div>
+
+            <div id="infaqNominalWrap">
+              <label for="infaqNominalInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:3px;">Nominal Uang (Rp) *</label>
+              <input type="text" id="infaqNominalInput" inputmode="numeric" placeholder="Contoh: 100000" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;color:#111827;background:#f8fafc;">
+            </div>
+
+            <div id="infaqBarangWrap" style="display:none;">
+              <label for="infaqBarangInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:3px;">Nama &amp; Jumlah Barang *</label>
+              <input type="text" id="infaqBarangInput" placeholder="Contoh: Beras 10 kg, Minyak 4 liter" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;color:#111827;background:#f8fafc;">
+            </div>
+
+            <div>
+              <label for="infaqReceiverSelect" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:3px;">Kholifah / Syarifah Penerima *</label>
+              <select id="infaqReceiverSelect" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;color:#111827;background:#f8fafc;">
+                <option value="">-- Pilih Kholifah / Syarifah Penerima --</option>
+              </select>
+              <div style="font-size:10.5px;color:#4b5563;margin-top:2px;">Otomatis menampilkan Kholifah &amp; Syarifah yang sudah terdaftar.</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr;gap:9px;">
+              <div>
+                <label for="infaqDateInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:3px;">Tanggal, Bulan &amp; Tahun *</label>
+                <input type="date" id="infaqDateInput" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;color:#111827;background:#f8fafc;">
+              </div>
+              <div>
+                <label for="infaqLocationInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:3px;">Lokasi Penyerahan *</label>
+                <input type="text" id="infaqLocationInput" placeholder="Contoh: Rumah Ibadah Suluk Bandar Rejo" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;color:#111827;background:#f8fafc;">
+              </div>
+            </div>
+
+            <div>
+              <label for="infaqPhotoInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:3px;">Upload Bukti Transfer / Foto Penyerahan *</label>
+              <input type="file" id="infaqPhotoInput" accept="image/*" style="width:100%;box-sizing:border-box;padding:8px;border:1.5px dashed #c9972c;border-radius:8px;font-size:12.5px;background:#fffbeb;color:#111827;">
+              <div id="infaqPreviewWrap" style="display:none;margin-top:6px;border:1px solid #cbd5e1;border-radius:8px;padding:4px;background:#f8fafc;">
+                <img id="infaqPreviewImg" src="" alt="Pratinjau Bukti" style="width:100%;max-height:220px;object-fit:contain;display:block;border-radius:6px;">
+              </div>
+            </div>
+
+            <div>
+              <label for="infaqNoteInput" style="display:block;font-size:12px;font-weight:700;color:#0f5132;margin-bottom:3px;">Catatan Tambahan (Opsional)</label>
+              <textarea id="infaqNoteInput" rows="2" placeholder="Keterangan doa / peruntukan..." style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;color:#111827;background:#f8fafc;"></textarea>
+            </div>
+
+            <div style="font-size:11px;color:#92400e;background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:7px 9px;">
+              &#128274; <b>Perhatian:</b> Setelah dikirim, data langsung <b>terkunci otomatis</b>. Perubahan hanya dapat dilakukan oleh <b>Super Admin</b> atau <b>Admin Pusat</b>.
+            </div>
+
+            <div id="infaqStatusMsg" style="display:none;font-size:12px;font-weight:600;padding:8px 10px;border-radius:8px;text-align:center;"></div>
+            <button type="submit" id="btnSubmitInfaq" style="width:100%;background:#0f5132;color:#fff;border:none;border-radius:10px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer;">&#128274; Simpan &amp; Kunci Data Infaq</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="filter-row" id="infaqFilterRow" style="margin:12px 0 10px;">
+        <button type="button" class="filter-pill active" data-ifilter="all">Semua</button>
+        <button type="button" class="filter-pill" data-ifilter="uang">Uang</button>
+        <button type="button" class="filter-pill" data-ifilter="barang">Barang</button>
+      </div>
+
+      <div id="infaqListWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <!-- HALAMAN: TOKO TNAJ (GABUNGAN PRODUK DIGITAL, PPOB, QRIS SESAMA & TOKO ONLINE) -->
+    <section class="page" id="page-toko">
+      <div class="card card-gold" style="background:#ffffff;color:#111827;border:2px solid #c9972c;padding:0;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#1b3b7a 0%,#2753a6 100%);color:#fff;padding:14px;border-bottom:2px solid #c9972c;">
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#f5d06f;text-transform:uppercase;">&#128722; Layanan Ekonomi Jamaah</div>
+          <h1 style="font-size:18px;font-weight:800;margin:2px 0 0;color:#fff;">TOKO TNAJ</h1>
+          <div style="font-size:12px;color:#e0e7ff;margin-top:3px;">Satu pintu untuk Produk Digital, PPOB, QRIS Sesama, dan Toko Online Jamaah.</div>
+        </div>
+        <div style="padding:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="background:#f8fafc;border:1.5px solid #c9972c;border-radius:10px;padding:12px;text-align:center;">
+              <div style="font-size:24px;">&#128190;</div>
+              <div style="font-size:12.5px;font-weight:800;color:#1b3b7a;margin-top:4px;">Produk Digital</div>
+              <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Segera hadir</div>
+            </div>
+            <div style="background:#f8fafc;border:1.5px solid #c9972c;border-radius:10px;padding:12px;text-align:center;">
+              <div style="font-size:24px;">&#128241;</div>
+              <div style="font-size:12.5px;font-weight:800;color:#1b3b7a;margin-top:4px;">PPOB Harian</div>
+              <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Segera hadir</div>
+            </div>
+            <div style="background:#f8fafc;border:1.5px solid #c9972c;border-radius:10px;padding:12px;text-align:center;">
+              <div style="font-size:24px;">&#128179;</div>
+              <div style="font-size:12.5px;font-weight:800;color:#1b3b7a;margin-top:4px;">QRIS Sesama</div>
+              <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Segera hadir</div>
+            </div>
+            <div style="background:#f8fafc;border:1.5px solid #c9972c;border-radius:10px;padding:12px;text-align:center;">
+              <div style="font-size:24px;">&#128717;&#65039;</div>
+              <div style="font-size:12.5px;font-weight:800;color:#1b3b7a;margin-top:4px;">Toko Online</div>
+              <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Segera hadir</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;background:#fffbeb;border:1px solid #c9972c;border-radius:8px;padding:10px 12px;font-size:12px;color:#78350f;text-align:center;">
+            &#9203; Katalog produk dan layanan <b>TOKO TNAJ</b> sedang disiapkan dan akan ditambahkan secara bertahap oleh Pengurus Pusat.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN: PROGRAM MUDHAROBAH (BAGI HASIL) -->
+    <section class="page" id="page-mudharobah">
+      <div class="card card-gold" style="background:#ffffff;color:#111827;border:2px solid #c9972c;padding:0;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#0b3d26 0%,#0f5132 100%);color:#fff;padding:14px;border-bottom:2px solid #c9972c;">
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#f5d06f;text-transform:uppercase;">&#129309; Program Ekonomi Berjamaah</div>
+          <h1 style="font-size:17px;font-weight:800;margin:2px 0 0;color:#fff;">Program Mudharobah (Bagi Hasil)</h1>
+          <div style="font-size:11.5px;color:#d1fae5;margin-top:3px;">Pendaftaran gratis khusus bagi jamaah TNAJ yang sudah terdaftar.</div>
+        </div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="background:#f8fafc;border-left:3.5px solid #0f5132;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#1f2937;line-height:1.45;">
+            <b>Ketentuan Awal Program:</b>
+            <ul style="margin:6px 0 0 16px;padding:0;display:flex;flex-direction:column;gap:5px;">
+              <li><b>Pendaftaran Gratis</b> bagi seluruh jamaah TNAJ yang sudah terdaftar resmi.</li>
+              <li>Skema <b>bagi hasil (chain)</b> akan tersusun otomatis menempati posisi chain kosong di bawah posisi yang sudah penuh secara berurutan.</li>
+              <li>Posisi atas dan susunan beberapa pengurus awal ditetapkan terlebih dahulu oleh <b>Super Admin</b> sebelum pendaftaran dibuka.</li>
+              <li><b>SOP &amp; aturan bagi hasil</b> lengkap sedang disusun dan akan diumumkan melalui Papan Pengumuman Resmi.</li>
+            </ul>
+          </div>
+
+          <div style="background:#fffbeb;border:1.5px solid #c9972c;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:11px;font-weight:700;color:#92400e;text-transform:uppercase;">Status Pendaftaran</div>
+            <div style="font-size:14px;font-weight:800;color:#78350f;margin-top:2px;">&#128274; Dikunci Sementara (SOP Dalam Penyusunan)</div>
+          </div>
+
+          <button type="button" disabled style="width:100%;background:#94a3b8;color:#ffffff;border:none;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:800;cursor:not-allowed;">
+            &#128274; Ikut Program Mudharobah (Gratis &mdash; Segera Dibuka)
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1680,10 +1847,9 @@ const PAGE_TITLES = {
   profil: "Profil Saya & Status",
   pengurus: "Susunan Kepengurusan",
   suluk: "Rumah Suluk",
-  katalog: "Produk & Layanan Digital",
-  ppob: "Transaksi Harian (PPOB)",
-  afiliasi: "Program Afiliasi & Rekanan",
-  donasi: "Info Pembayaran & QRIS",
+  infaq: "Infaq & Shodaqoh",
+  toko: "TOKO TNAJ",
+  mudharobah: "Program Mudharobah (Bagi Hasil)",
   admin: "Panel Admin & Pengaturan"
 };
 
@@ -1901,6 +2067,7 @@ function syncAdminUI() {
   if (upBtnEl) upBtnEl.style.display = hasAnyAdmin ? "block" : "none";
   if (upNoticeEl) upNoticeEl.style.display = hasAnyAdmin ? "none" : "block";
   if (typeof window.syncAnnouncementAuthUI === "function") window.syncAnnouncementAuthUI();
+  if (typeof window.refreshInfaqUI === "function") window.refreshInfaqUI();
   const bD = document.getElementById("btnOpenAddOrgDaerah");
   if (bD) bD.style.display = canAddDaerah ? "block" : "none";
 
@@ -4835,6 +5002,477 @@ syncQuickResumeUI();
   bindEvents();
   window.syncAnnouncementAuthUI();
   startFirestoreListener();
+})();
+</script>
+
+<!-- ===== MODAL EDIT INFAQ (KHUSUS SUPER ADMIN / ADMIN PUSAT) ===== -->
+<div id="infaqEditModal" style="display:none;position:fixed;inset:0;background:rgba(5,12,28,.78);z-index:9992;padding:16px;overflow-y:auto;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:440px;margin:auto;background:#ffffff;color:#111827;border:2px solid #c9972c;border-radius:14px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.4);">
+    <div style="background:linear-gradient(135deg,#1b3b7a 0%,#2753a6 100%);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #c9972c;">
+      <div style="font-size:13.5px;font-weight:800;color:#f5d06f;">&#9999;&#65039; Ubah Data Infaq (Admin)</div>
+      <button type="button" id="btnCloseInfaqEdit" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">Tutup</button>
+    </div>
+    <div style="padding:14px;display:flex;flex-direction:column;gap:9px;">
+      <input type="hidden" id="editInfaqId">
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;color:#1b3b7a;margin-bottom:3px;">Jenis</label>
+        <select id="editInfaqType" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;">
+          <option value="uang">Uang</option>
+          <option value="barang">Barang</option>
+        </select>
+      </div>
+      <div id="editInfaqNominalWrap">
+        <label style="display:block;font-size:12px;font-weight:700;color:#1b3b7a;margin-bottom:3px;">Nominal (Rp)</label>
+        <input type="text" id="editInfaqNominal" inputmode="numeric" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      </div>
+      <div id="editInfaqBarangWrap" style="display:none;">
+        <label style="display:block;font-size:12px;font-weight:700;color:#1b3b7a;margin-bottom:3px;">Nama &amp; Jumlah Barang</label>
+        <input type="text" id="editInfaqBarang" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;color:#1b3b7a;margin-bottom:3px;">Kholifah / Syarifah Penerima</label>
+        <input type="text" id="editInfaqReceiver" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;color:#1b3b7a;margin-bottom:3px;">Tanggal</label>
+        <input type="date" id="editInfaqDate" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;color:#1b3b7a;margin-bottom:3px;">Lokasi</label>
+        <input type="text" id="editInfaqLocation" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;color:#1b3b7a;margin-bottom:3px;">Catatan</label>
+        <textarea id="editInfaqNote" rows="2" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;"></textarea>
+      </div>
+      <button type="button" id="btnSaveInfaqEdit" style="width:100%;background:#0f5132;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:800;cursor:pointer;">&#128190; Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<script id="tnajInfaqModule">
+(function(){
+  const COL = "tnaj_infaq";
+  let infaqItems = [];
+  let infaqFilter = "all";
+  let infaqUnsub = null;
+
+  function canEditInfaq() {
+    try {
+      const sa = (typeof isSuperAdmin !== "undefined" && isSuperAdmin);
+      const ap = (typeof isAdminPusat === "function" && isAdminPusat());
+      return Boolean(sa || ap);
+    } catch (_) { return false; }
+  }
+
+  function canSubmitInfaq() {
+    try {
+      return Boolean((typeof currentMember !== "undefined" && currentMember && currentMember.id) || canEditInfaq());
+    } catch (_) { return false; }
+  }
+
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function fmtRp(n) {
+    const num = Math.max(0, Number(String(n || 0).replace(/[^0-9]/g, "")) || 0);
+    return "Rp " + num.toLocaleString("id-ID");
+  }
+
+  function fmtDateID(iso) {
+    if (!iso) return "-";
+    try {
+      const d = new Date(iso + "T00:00:00");
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    } catch (_) { return iso; }
+  }
+
+  function getCloudinaryCfg() {
+    let cloudName = "o94x2u71", uploadPreset = "tnaj_upload";
+    try {
+      if (typeof getSettings === "function") {
+        const s = getSettings() || {};
+        if (s.cloudName) cloudName = String(s.cloudName).trim();
+        if (s.uploadPreset) uploadPreset = String(s.uploadPreset).trim();
+      }
+    } catch (_) {}
+    return { cloudName, uploadPreset };
+  }
+
+  function compressPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const run = (img, cleanup) => {
+        try {
+          const maxW = 1280;
+          let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) { if (cleanup) cleanup(); return reject(new Error("Gambar tidak valid.")); }
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          c.toBlob(blob => {
+            if (cleanup) cleanup();
+            if (!blob) return reject(new Error("Gagal mengompres foto."));
+            resolve(blob);
+          }, "image/jpeg", 0.84);
+        } catch (err) { if (cleanup) cleanup(); reject(err); }
+      };
+      const img = new Image();
+      if (window.URL && URL.createObjectURL) {
+        const objUrl = URL.createObjectURL(file);
+        const cleanup = () => { try { URL.revokeObjectURL(objUrl); } catch (_) {} };
+        img.onload = () => run(img, cleanup);
+        img.onerror = () => {
+          cleanup();
+          const fr = new FileReader();
+          fr.onload = () => {
+            const img2 = new Image();
+            img2.onload = () => run(img2, null);
+            img2.onerror = () => reject(new Error("Gagal membaca foto."));
+            img2.src = fr.result;
+          };
+          fr.onerror = () => reject(new Error("Gagal membaca file."));
+          fr.readAsDataURL(file);
+        };
+        img.src = objUrl;
+      } else {
+        const fr = new FileReader();
+        fr.onload = () => {
+          img.onload = () => run(img, null);
+          img.onerror = () => reject(new Error("Gagal membaca foto."));
+          img.src = fr.result;
+        };
+        fr.onerror = () => reject(new Error("Gagal membaca file."));
+        fr.readAsDataURL(file);
+      }
+    });
+  }
+
+  async function uploadPhoto(blob) {
+    const cfg = getCloudinaryCfg();
+    const fd = new FormData();
+    fd.append("file", blob, "infaq-tnaj-" + Date.now() + ".jpg");
+    fd.append("upload_preset", cfg.uploadPreset);
+    const res = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(cfg.cloudName) + "/image/upload", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok || !data.secure_url) throw new Error((data && data.error && data.error.message) || "Upload foto gagal.");
+    return data.secure_url;
+  }
+
+  function populateReceiverDropdown() {
+    const sel = document.getElementById("infaqReceiverSelect");
+    if (!sel) return;
+    const prev = sel.value;
+    let members = [];
+    try { if (typeof getAllMembers === "function") members = getAllMembers() || []; } catch (_) {}
+    const receivers = members
+      .filter(m => m && (m.status === "kholifah" || m.status === "syarifah") && m.name)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), "id"));
+    sel.innerHTML = '<option value="">-- Pilih Kholifah / Syarifah Penerima --</option>' +
+      receivers.map(m => {
+        const roleLabel = m.status === "kholifah" ? "Kholifah" : "Syarifah";
+        const val = roleLabel + " " + m.name;
+        return '<option value="' + esc(val) + '">' + esc(roleLabel + " - " + m.name) + '</option>';
+      }).join("");
+    if (prev) sel.value = prev;
+  }
+
+  function renderInfaqList() {
+    const wrap = document.getElementById("infaqListWrap");
+    const statUang = document.getElementById("infaqStatUang");
+    const statBarang = document.getElementById("infaqStatBarang");
+    if (!wrap) return;
+
+    let totalUang = 0, totalBarang = 0;
+    infaqItems.forEach(it => {
+      if (it.type === "uang") totalUang += (Number(it.nominal) || 0);
+      else totalBarang += 1;
+    });
+    if (statUang) statUang.textContent = fmtRp(totalUang);
+    if (statBarang) statBarang.textContent = totalBarang + " Kiriman";
+
+    const filtered = infaqItems.filter(it => infaqFilter === "all" || it.type === infaqFilter);
+    if (!filtered.length) {
+      wrap.innerHTML = '<div class="empty-state" style="background:#ffffff;color:#334155;border:1.5px dashed #c9972c;border-radius:10px;padding:18px;text-align:center;font-size:12.5px;">Belum ada data infaq &amp; shodaqoh pada kategori ini.</div>';
+      return;
+    }
+
+    const canEdit = canEditInfaq();
+    wrap.innerHTML = filtered.map(it => {
+      const isUang = it.type === "uang";
+      const badgeBg = isUang ? "#0f5132" : "#92400e";
+      const badgeText = isUang ? "&#128176; UANG" : "&#128230; BARANG";
+      const mainVal = isUang ? fmtRp(it.nominal) : esc(it.barangDesc || "-");
+      const adminBtns = canEdit
+        ? '<button type="button" class="btn-edit-infaq" data-id="' + esc(it.id) + '" style="flex:1;background:#1b3b7a;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">&#9999;&#65039; Ubah</button>' +
+          '<button type="button" class="btn-del-infaq" data-id="' + esc(it.id) + '" style="flex:1;background:#dc2626;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">&#128465; Hapus</button>'
+        : '';
+      return '<div class="card" style="background:#ffffff;color:#111827;border:1.5px solid #c9972c;border-radius:12px;padding:12px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+          '<span style="background:' + badgeBg + ';color:#fff;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;">' + badgeText + '</span>' +
+          '<span style="font-size:10.5px;font-weight:700;color:#64748b;">&#128274; Terkunci &bull; ' + esc(fmtDateID(it.date)) + '</span>' +
+        '</div>' +
+        '<div style="font-size:15px;font-weight:800;color:#0f5132;margin-bottom:4px;">' + mainVal + '</div>' +
+        '<div style="font-size:12px;color:#374151;line-height:1.45;">' +
+          '<div><b>Penginput:</b> ' + esc(it.donorName || "Jamaah") + '</div>' +
+          '<div><b>Penerima:</b> ' + esc(it.receiverName || "-") + '</div>' +
+          '<div><b>Lokasi:</b> ' + esc(it.location || "-") + '</div>' +
+          (it.note ? '<div><b>Catatan:</b> ' + esc(it.note) + '</div>' : '') +
+        '</div>' +
+        (it.photoUrl ? '<img src="' + esc(it.photoUrl) + '" alt="Bukti Infaq" class="infaq-photo-zoom" data-url="' + esc(it.photoUrl) + '" style="width:100%;max-height:260px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;margin-top:8px;cursor:zoom-in;" loading="lazy">' : '') +
+        (adminBtns ? '<div style="display:flex;gap:8px;margin-top:8px;">' + adminBtns + '</div>' : '') +
+      '</div>';
+    }).join("");
+
+    wrap.querySelectorAll(".infaq-photo-zoom").forEach(img => {
+      img.onclick = () => {
+        const u = img.getAttribute("data-url");
+        const lb = document.getElementById("annLightboxModal");
+        const lbImg = document.getElementById("annLightboxImg");
+        const lbOpen = document.getElementById("annLightboxOpen");
+        if (u && lb && lbImg && lbOpen) { lbImg.src = u; lbOpen.href = u; lb.style.display = "flex"; }
+      };
+    });
+
+    wrap.querySelectorAll(".btn-del-infaq").forEach(btn => {
+      btn.onclick = async () => {
+        if (!canEditInfaq()) { alert("Hanya Super Admin atau Admin Pusat yang berwenang menghapus."); return; }
+        const id = btn.getAttribute("data-id");
+        if (!confirm("Hapus data infaq ini?")) return;
+        try {
+          if (typeof tnajDb !== "undefined" && tnajDb) await tnajDb.collection(COL).doc(id).delete();
+          infaqItems = infaqItems.filter(x => x.id !== id);
+          renderInfaqList();
+          if (typeof showToast === "function") showToast("Data infaq dihapus");
+        } catch (err) { alert("Gagal menghapus: " + (err && err.message ? err.message : err)); }
+      };
+    });
+
+    wrap.querySelectorAll(".btn-edit-infaq").forEach(btn => {
+      btn.onclick = () => {
+        if (!canEditInfaq()) { alert("Hanya Super Admin atau Admin Pusat yang berwenang mengubah."); return; }
+        const id = btn.getAttribute("data-id");
+        const it = infaqItems.find(x => x.id === id);
+        if (!it) return;
+        document.getElementById("editInfaqId").value = it.id;
+        document.getElementById("editInfaqType").value = it.type || "uang";
+        document.getElementById("editInfaqNominal").value = it.nominal || "";
+        document.getElementById("editInfaqBarang").value = it.barangDesc || "";
+        document.getElementById("editInfaqReceiver").value = it.receiverName || "";
+        document.getElementById("editInfaqDate").value = it.date || "";
+        document.getElementById("editInfaqLocation").value = it.location || "";
+        document.getElementById("editInfaqNote").value = it.note || "";
+        const isU = (it.type || "uang") === "uang";
+        document.getElementById("editInfaqNominalWrap").style.display = isU ? "block" : "none";
+        document.getElementById("editInfaqBarangWrap").style.display = isU ? "none" : "block";
+        document.getElementById("infaqEditModal").style.display = "flex";
+      };
+    });
+  }
+
+  window.refreshInfaqUI = function() {
+    populateReceiverDropdown();
+    const canAdd = canSubmitInfaq();
+    const notice = document.getElementById("infaqLoginNotice");
+    const toggleBtn = document.getElementById("btnToggleInfaqForm");
+    if (notice) notice.style.display = canAdd ? "none" : "block";
+    if (toggleBtn) toggleBtn.style.display = canAdd ? "block" : "none";
+    renderInfaqList();
+  };
+
+  function bindInfaqEvents() {
+    const dateInput = document.getElementById("infaqDateInput");
+    if (dateInput && !dateInput.value) {
+      dateInput.value = new Date().toISOString().slice(0, 10);
+    }
+
+    const toggleBtn = document.getElementById("btnToggleInfaqForm");
+    const form = document.getElementById("infaqForm");
+    if (toggleBtn && form) {
+      toggleBtn.onclick = () => {
+        if (!canSubmitInfaq()) { alert("Silakan login sebagai jamaah terlebih dahulu."); return; }
+        populateReceiverDropdown();
+        const show = form.style.display === "none" || !form.style.display;
+        form.style.display = show ? "flex" : "none";
+        toggleBtn.innerHTML = show ? "&#10006; Tutup Formulir" : "&#10133; Tambah Data Infaq / Shodaqoh";
+      };
+    }
+
+    const typeSel = document.getElementById("infaqTypeSelect");
+    const nomWrap = document.getElementById("infaqNominalWrap");
+    const brgWrap = document.getElementById("infaqBarangWrap");
+    if (typeSel && nomWrap && brgWrap) {
+      typeSel.onchange = () => {
+        const isU = typeSel.value === "uang";
+        nomWrap.style.display = isU ? "block" : "none";
+        brgWrap.style.display = isU ? "none" : "block";
+      };
+    }
+
+    const nomInput = document.getElementById("infaqNominalInput");
+    if (nomInput) {
+      nomInput.oninput = () => {
+        nomInput.value = nomInput.value.replace(/[^0-9]/g, "");
+      };
+    }
+
+    const photoInput = document.getElementById("infaqPhotoInput");
+    const prevWrap = document.getElementById("infaqPreviewWrap");
+    const prevImg = document.getElementById("infaqPreviewImg");
+    let objUrl = null;
+    if (photoInput && prevWrap && prevImg) {
+      photoInput.onchange = () => {
+        const f = photoInput.files && photoInput.files[0];
+        if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (_) {} objUrl = null; }
+        if (!f) { prevWrap.style.display = "none"; return; }
+        if (window.URL && URL.createObjectURL) {
+          objUrl = URL.createObjectURL(f); prevImg.src = objUrl; prevWrap.style.display = "block";
+        } else {
+          const fr = new FileReader();
+          fr.onload = () => { prevImg.src = fr.result; prevWrap.style.display = "block"; };
+          fr.readAsDataURL(f);
+        }
+      };
+    }
+
+    if (form) {
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!canSubmitInfaq()) { alert("Silakan login sebagai jamaah terlebih dahulu."); return; }
+        const type = typeSel.value;
+        const nominal = Number(String(nomInput.value || "").replace(/[^0-9]/g, "")) || 0;
+        const barangDesc = (document.getElementById("infaqBarangInput").value || "").trim();
+        const receiverName = (document.getElementById("infaqReceiverSelect").value || "").trim();
+        const date = (document.getElementById("infaqDateInput").value || "").trim();
+        const location = (document.getElementById("infaqLocationInput").value || "").trim();
+        const note = (document.getElementById("infaqNoteInput").value || "").trim();
+        const file = photoInput.files && photoInput.files[0];
+
+        if (type === "uang" && nominal <= 0) { alert("Nominal uang wajib diisi."); return; }
+        if (type === "barang" && !barangDesc) { alert("Nama & jumlah barang wajib diisi."); return; }
+        if (!receiverName) { alert("Pilih Kholifah / Syarifah penerima."); return; }
+        if (!date) { alert("Tanggal penyerahan wajib diisi."); return; }
+        if (!location) { alert("Lokasi penyerahan wajib diisi."); return; }
+        if (!file) { alert("Upload bukti transfer / foto penyerahan wajib diisi."); return; }
+
+        const statusEl = document.getElementById("infaqStatusMsg");
+        const submitBtn = document.getElementById("btnSubmitInfaq");
+        const setMsg = (msg, err) => {
+          statusEl.style.display = "block"; statusEl.textContent = msg;
+          statusEl.style.background = err ? "#fef2f2" : "#ecfdf5";
+          statusEl.style.color = err ? "#991b1b" : "#0f5132";
+          statusEl.style.border = err ? "1px solid #fca5a5" : "1px solid #a7f3d0";
+        };
+
+        submitBtn.disabled = true;
+        try {
+          setMsg("Mengompres foto bukti...", false);
+          const blob = await compressPhoto(file);
+          setMsg("Mengunggah foto bukti...", false);
+          const photoUrl = await uploadPhoto(blob);
+          setMsg("Menyimpan & mengunci data...", false);
+
+          const donorName = (typeof currentMember !== "undefined" && currentMember && currentMember.name)
+            ? currentMember.name
+            : (canEditInfaq() ? "Admin / Pengurus" : "Jamaah");
+          const donorId = (typeof currentMember !== "undefined" && currentMember && currentMember.id) ? currentMember.id : "";
+          const id = "infaq_" + Date.now();
+          const data = {
+            id, type,
+            nominal: type === "uang" ? nominal : 0,
+            barangDesc: type === "barang" ? barangDesc : "",
+            receiverName, date, location, note, photoUrl,
+            donorName, donorId,
+            locked: true,
+            createdAt: Date.now()
+          };
+          if (typeof tnajDb === "undefined" || !tnajDb) throw new Error("Koneksi Firestore belum siap.");
+          await tnajDb.collection(COL).doc(id).set(data);
+          form.reset();
+          if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+          if (prevWrap) prevWrap.style.display = "none";
+          nomWrap.style.display = "block";
+          brgWrap.style.display = "none";
+          statusEl.style.display = "none";
+          form.style.display = "none";
+          if (toggleBtn) toggleBtn.innerHTML = "&#10133; Tambah Data Infaq / Shodaqoh";
+          if (typeof showToast === "function") showToast("Data infaq tersimpan & terkunci!");
+        } catch (err) {
+          setMsg("Gagal: " + (err && err.message ? err.message : err), true);
+        } finally {
+          submitBtn.disabled = false;
+        }
+      };
+    }
+
+    document.querySelectorAll("#infaqFilterRow .filter-pill").forEach(btn => {
+      btn.onclick = () => {
+        infaqFilter = btn.getAttribute("data-ifilter") || "all";
+        document.querySelectorAll("#infaqFilterRow .filter-pill").forEach(b => b.classList.toggle("active", b === btn));
+        renderInfaqList();
+      };
+    });
+
+    // Edit modal handlers (SA / Admin Pusat)
+    const editModal = document.getElementById("infaqEditModal");
+    const editClose = document.getElementById("btnCloseInfaqEdit");
+    const editType = document.getElementById("editInfaqType");
+    const saveEditBtn = document.getElementById("btnSaveInfaqEdit");
+    if (editClose && editModal) editClose.onclick = () => { editModal.style.display = "none"; };
+    if (editType) {
+      editType.onchange = () => {
+        const isU = editType.value === "uang";
+        document.getElementById("editInfaqNominalWrap").style.display = isU ? "block" : "none";
+        document.getElementById("editInfaqBarangWrap").style.display = isU ? "none" : "block";
+      };
+    }
+    if (saveEditBtn) {
+      saveEditBtn.onclick = async () => {
+        if (!canEditInfaq()) { alert("Hanya Super Admin atau Admin Pusat yang berwenang mengubah."); return; }
+        const id = document.getElementById("editInfaqId").value;
+        const type = editType.value;
+        const updateData = {
+          type,
+          nominal: type === "uang" ? (Number(String(document.getElementById("editInfaqNominal").value || "").replace(/[^0-9]/g, "")) || 0) : 0,
+          barangDesc: type === "barang" ? (document.getElementById("editInfaqBarang").value || "").trim() : "",
+          receiverName: (document.getElementById("editInfaqReceiver").value || "").trim(),
+          date: (document.getElementById("editInfaqDate").value || "").trim(),
+          location: (document.getElementById("editInfaqLocation").value || "").trim(),
+          note: (document.getElementById("editInfaqNote").value || "").trim(),
+          updatedAt: Date.now()
+        };
+        try {
+          if (typeof tnajDb !== "undefined" && tnajDb) await tnajDb.collection(COL).doc(id).update(updateData);
+          if (editModal) editModal.style.display = "none";
+          if (typeof showToast === "function") showToast("Perubahan data infaq disimpan");
+        } catch (err) { alert("Gagal menyimpan perubahan: " + (err && err.message ? err.message : err)); }
+      };
+    }
+  }
+
+  function startListener() {
+    if (infaqUnsub) return;
+    if (typeof tnajDb === "undefined" || !tnajDb) {
+      setTimeout(startListener, 700);
+      return;
+    }
+    try {
+      infaqUnsub = tnajDb.collection(COL).orderBy("createdAt", "desc").onSnapshot(snap => {
+        infaqItems = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        renderInfaqList();
+      }, () => {});
+    } catch (_) {}
+  }
+
+  bindInfaqEvents();
+  window.refreshInfaqUI();
+  startListener();
 })();
 </script>
 </body>
