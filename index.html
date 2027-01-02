@@ -811,6 +811,7 @@
       <button type="button" class="drawer-close" id="btnCloseDrawer" aria-label="Tutup Menu">✕</button>
     </div>
     <nav class="drawer-nav">
+      <button type="button" class="nav-item" id="navMursyidItem" data-page="mursyid" style="display:none;color:#0f5132;font-weight:800;">&#128081; Dashboard Pembina / Mursyid</button>
       <button type="button" class="nav-item active" data-page="home">🏠 Beranda (Foto &amp; Video)</button>
       <button type="button" class="nav-item" data-page="jamaah">👥 Data Jamaah &amp; Kholifah</button>
       <button type="button" class="nav-item" data-page="profil">🪪 Profil Saya &amp; Status</button>
@@ -1281,6 +1282,69 @@
           <button type="button" disabled style="width:100%;background:#94a3b8;color:#ffffff;border:none;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:800;cursor:not-allowed;">
             &#128274; Ikut Program Mudharobah (Gratis &mdash; Segera Dibuka)
           </button>
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- HALAMAN: DASHBOARD PEMBINA / MURSYID (SEMUA DATA & REKAP) -->
+    <section class="page" id="page-mursyid">
+      <div class="card card-gold" style="background:#ffffff;color:#111827;border:2px solid #c9972c;padding:0;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#0b3d26 0%,#0f5132 100%);color:#fff;padding:14px;border-bottom:2px solid #c9972c;">
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#f5d06f;text-transform:uppercase;">&#128081; Ringkasan Eksekutif &amp; Rekap Penuh</div>
+          <h1 style="font-size:17px;font-weight:800;margin:2px 0 0;color:#fff;">Halaman Pembina / Mursyid</h1>
+          <div id="mursyidGreeting" style="font-size:11.5px;color:#d1fae5;margin-top:3px;">Semua data jamaah, infaq, suluk, kepengurusan, dan pengumuman terhubung real-time.</div>
+        </div>
+
+        <div id="mursyidLockBox" style="display:none;padding:16px;text-align:center;color:#991b1b;font-size:12.5px;font-weight:700;">
+          &#128274; Halaman ini khusus untuk <b>Pembina / Mursyid</b> dan <b>Super Admin</b>.
+        </div>
+
+        <div id="mursyidDashboardBody" style="padding:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="background:#ecfdf5;border:1.5px solid #059669;border-radius:10px;padding:10px;">
+              <div style="font-size:10px;font-weight:700;color:#065f46;text-transform:uppercase;">Total Jamaah</div>
+              <div id="mKpiMembers" style="font-size:18px;font-weight:800;color:#0f5132;margin-top:2px;">0</div>
+              <div id="mKpiMembersSub" style="font-size:10.5px;color:#374151;margin-top:2px;">Kholifah: 0 &bull; Syarifah: 0</div>
+            </div>
+            <div style="background:#fffbeb;border:1.5px solid #c9972c;border-radius:10px;padding:10px;">
+              <div style="font-size:10px;font-weight:700;color:#92400e;text-transform:uppercase;">Infaq &amp; Shodaqoh</div>
+              <div id="mKpiInfaqUang" style="font-size:15px;font-weight:800;color:#78350f;margin-top:4px;">Rp 0</div>
+              <div id="mKpiInfaqBarang" style="font-size:10.5px;color:#374151;margin-top:2px;">Barang: 0 kiriman</div>
+            </div>
+            <div style="background:#eff6ff;border:1.5px solid #1b3b7a;border-radius:10px;padding:10px;">
+              <div style="font-size:10px;font-weight:700;color:#1b3b7a;text-transform:uppercase;">Pendaftaran Suluk</div>
+              <div id="mKpiSuluk" style="font-size:18px;font-weight:800;color:#1b3b7a;margin-top:2px;">0</div>
+              <div id="mKpiSulukSub" style="font-size:10.5px;color:#374151;margin-top:2px;">ACC: 0 &bull; Menunggu: 0</div>
+            </div>
+            <div style="background:#f8fafc;border:1.5px solid #64748b;border-radius:10px;padding:10px;">
+              <div style="font-size:10px;font-weight:700;color:#334155;text-transform:uppercase;">Kepengurusan &amp; Info</div>
+              <div id="mKpiOrg" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">0</div>
+              <div id="mKpiOrgSub" style="font-size:10.5px;color:#374151;margin-top:2px;">Pengumuman: 0 &bull; Galeri: 0</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <button type="button" onclick="goToPage('jamaah')" style="flex:1;min-width:95px;background:#1b3b7a;color:#fff;border:none;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer;">&#128101; Jamaah</button>
+            <button type="button" onclick="goToPage('infaq')" style="flex:1;min-width:95px;background:#0f5132;color:#fff;border:none;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer;">&#129330; Infaq</button>
+            <button type="button" onclick="goToPage('suluk')" style="flex:1;min-width:95px;background:#92400e;color:#fff;border:none;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer;">&#128332; Suluk</button>
+            <button type="button" onclick="goToPage('pengurus')" style="flex:1;min-width:95px;background:#334155;color:#fff;border:none;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer;">&#127963;&#65039; Pengurus</button>
+          </div>
+
+          <div class="filter-row" id="mursyidTabRow" style="margin-bottom:10px;flex-wrap:wrap;">
+            <button type="button" class="filter-pill active" data-mtab="ringkas">Ringkasan</button>
+            <button type="button" class="filter-pill" data-mtab="jamaah">Jamaah</button>
+            <button type="button" class="filter-pill" data-mtab="infaq">Infaq</button>
+            <button type="button" class="filter-pill" data-mtab="suluk">Suluk</button>
+            <button type="button" class="filter-pill" data-mtab="pengurus">Pengurus</button>
+            <button type="button" class="filter-pill" data-mtab="info">Pengumuman</button>
+          </div>
+
+          <div id="mursyidSearchWrap" style="display:none;margin-bottom:8px;">
+            <input type="search" id="mursyidSearchInput" placeholder="Cari nama, no HP, daerah, atau lokasi..." style="width:100%;box-sizing:border-box;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;color:#111827;background:#f8fafc;">
+          </div>
+
+          <div id="mursyidContentWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </div>
     </section>
@@ -1842,6 +1906,7 @@ const DEFAULT_ORG = [
 ];
 
 const PAGE_TITLES = {
+  mursyid: "Dashboard Pembina / Mursyid",
   home: "Beranda Kegiatan",
   jamaah: "Data Jamaah & Kholifah",
   profil: "Profil Saya & Status",
@@ -1990,6 +2055,8 @@ function goToPage(page) {
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (page === "pengurus") renderOrg();
   if (page === "suluk") renderSulukPage();
+  if (page === "infaq" && typeof window.refreshInfaqUI === "function") window.refreshInfaqUI();
+  if (page === "mursyid" && typeof window.refreshMursyidDashboard === "function") window.refreshMursyidDashboard();
   if (page === "home") { renderFeed(); syncInstallBanner(); }
   if (page === "jamaah") renderMembers();
   if (page === "profil") renderMyProfile();
@@ -2068,6 +2135,7 @@ function syncAdminUI() {
   if (upNoticeEl) upNoticeEl.style.display = hasAnyAdmin ? "none" : "block";
   if (typeof window.syncAnnouncementAuthUI === "function") window.syncAnnouncementAuthUI();
   if (typeof window.refreshInfaqUI === "function") window.refreshInfaqUI();
+  if (typeof window.refreshMursyidDashboard === "function") window.refreshMursyidDashboard();
   const bD = document.getElementById("btnOpenAddOrgDaerah");
   if (bD) bD.style.display = canAddDaerah ? "block" : "none";
 
@@ -2134,6 +2202,7 @@ document.getElementById("btnAdminLogin").onclick = () => {
     currentOrgSessionTier = p.tier === "pusat" ? "pusat" : "daerah";
     sessionStorage.setItem(LS_KEYS.adminActive, "1");
     sessionStorage.setItem("tnaj_org_session_id_v1", currentOrgSessionId);
+    setTimeout(() => { if (typeof isUserMursyid === "function" && isUserMursyid()) goToPage("mursyid"); }, 120);
     sessionStorage.setItem("tnaj_org_session_tier_v1", currentOrgSessionTier);
     document.getElementById("adminPinInput").value = "";
     syncAdminUI();
@@ -3725,7 +3794,7 @@ function formatRupiah(n) {
 function isUserMursyid() {
   if (!currentOrgSessionId) return false;
   const p = getOrgList().find(x => x.id === currentOrgSessionId);
-  return !!(p && /mursyid/i.test(String(p.role || "")));
+  return !!(p && /mursyid|pembina/i.test(String(p.role || "")));
 }
 
 function canViewSulukRekap() {
@@ -4866,6 +4935,7 @@ syncQuickResumeUI();
     });
   }
 
+  window.getTnajAnnouncementItems = function() { return annItems.slice(); };
   window.syncAnnouncementAuthUI = function() {
     const bar = document.getElementById("annAdminBar");
     if (bar) bar.style.display = canManageAnnouncements() ? "block" : "none";
@@ -4995,6 +5065,7 @@ syncQuickResumeUI();
       annUnsub = tnajDb.collection(COL).orderBy("createdAt", "desc").onSnapshot(snap => {
         annItems = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
         renderAnnouncements();
+        if (typeof window.refreshMursyidDashboard === "function") window.refreshMursyidDashboard();
       }, () => {});
     } catch (_) {}
   }
@@ -5276,6 +5347,7 @@ syncQuickResumeUI();
     });
   }
 
+  window.getTnajInfaqItems = function() { return infaqItems.slice(); };
   window.refreshInfaqUI = function() {
     populateReceiverDropdown();
     const canAdd = canSubmitInfaq();
@@ -5466,6 +5538,7 @@ syncQuickResumeUI();
       infaqUnsub = tnajDb.collection(COL).orderBy("createdAt", "desc").onSnapshot(snap => {
         infaqItems = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
         renderInfaqList();
+        if (typeof window.refreshMursyidDashboard === "function") window.refreshMursyidDashboard();
       }, () => {});
     } catch (_) {}
   }
@@ -5473,6 +5546,222 @@ syncQuickResumeUI();
   bindInfaqEvents();
   window.refreshInfaqUI();
   startListener();
+})();
+</script>
+
+<script id="tnajMursyidDashboardModule">
+(function(){
+  let currentMTab = "ringkas";
+  let searchQ = "";
+
+  function isAllowedMursyid() {
+    try {
+      const sa = (typeof isSuperAdmin !== "undefined" && isSuperAdmin);
+      const mr = (typeof isUserMursyid === "function" && isUserMursyid());
+      return Boolean(sa || mr);
+    } catch (_) { return false; }
+  }
+
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function fmtRp(n) {
+    const num = Math.max(0, Number(String(n || 0).replace(/[^0-9]/g, "")) || 0);
+    return "Rp " + num.toLocaleString("id-ID");
+  }
+
+  function safeArray(fn) {
+    try { const r = fn(); return Array.isArray(r) ? r : []; } catch (_) { return []; }
+  }
+
+  function renderMursyidDashboard() {
+    const navBtn = document.getElementById("navMursyidItem");
+    const allowed = isAllowedMursyid();
+    if (navBtn) navBtn.style.display = allowed ? "block" : "none";
+
+    const lockBox = document.getElementById("mursyidLockBox");
+    const bodyBox = document.getElementById("mursyidDashboardBody");
+    if (!lockBox || !bodyBox) return;
+
+    lockBox.style.display = allowed ? "none" : "block";
+    bodyBox.style.display = allowed ? "block" : "none";
+    if (!allowed) return;
+
+    const members = safeArray(() => getAllMembers());
+    const orgs = safeArray(() => getOrgList());
+    const houses = safeArray(() => getSulukHouses());
+    const regs = safeArray(() => getSulukRegs());
+    const infaq = safeArray(() => (typeof window.getTnajInfaqItems === "function" ? window.getTnajInfaqItems() : []));
+    const anns = safeArray(() => (typeof window.getTnajAnnouncementItems === "function" ? window.getTnajAnnouncementItems() : []));
+    const feed = safeArray(() => (typeof cloudFeed !== "undefined" ? cloudFeed : []));
+
+    const greet = document.getElementById("mursyidGreeting");
+    if (greet) {
+      let label = "Super Admin";
+      if (typeof isUserMursyid === "function" && isUserMursyid()) {
+        const me = orgs.find(x => x.id === currentOrgSessionId);
+        label = me ? (me.role + " — " + me.name) : "Pembina / Mursyid";
+      }
+      greet.textContent = "Selamat datang, " + label + ". Semua data & rekap terhubung real-time.";
+    }
+
+    const cKholifah = members.filter(m => m && m.status === "kholifah").length;
+    const cSyarifah = members.filter(m => m && m.status === "syarifah").length;
+    const cTotalUang = infaq.reduce((s, it) => s + (it.type === "uang" ? (Number(it.nominal) || 0) : 0), 0);
+    const cTotalBarang = infaq.filter(it => it.type === "barang").length;
+    const cAcc = regs.filter(r => r && r.status === "acc").length;
+    const cWait = regs.filter(r => r && (!r.status || r.status === "pending" || r.status === "menunggu")).length;
+    const cCancel = regs.filter(r => r && (r.status === "batal" || r.status === "cancelled")).length;
+    const cPusat = orgs.filter(o => o && o.tier === "pusat").length;
+    const cDaerah = orgs.filter(o => o && o.tier !== "pusat").length;
+
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT("mKpiMembers", members.length);
+    setT("mKpiMembersSub", "Kholifah: " + cKholifah + " • Syarifah: " + cSyarifah);
+    setT("mKpiInfaqUang", fmtRp(cTotalUang));
+    setT("mKpiInfaqBarang", "Barang: " + cTotalBarang + " kiriman (" + infaq.length + " total)");
+    setT("mKpiSuluk", regs.length);
+    setT("mKpiSulukSub", "ACC: " + cAcc + " • Menunggu: " + cWait + " • Batal: " + cCancel);
+    setT("mKpiOrg", orgs.length);
+    setT("mKpiOrgSub", "Pusat: " + cPusat + " • Daerah: " + cDaerah + " • Info: " + anns.length + " • Galeri: " + feed.length);
+
+    const searchWrap = document.getElementById("mursyidSearchWrap");
+    if (searchWrap) searchWrap.style.display = (currentMTab === "ringkas") ? "none" : "block";
+
+    const wrap = document.getElementById("mursyidContentWrap");
+    if (!wrap) return;
+    const q = searchQ.toLowerCase().trim();
+    const match = (s) => !q || String(s || "").toLowerCase().includes(q);
+
+    if (currentMTab === "ringkas") {
+      wrap.innerHTML =
+        '<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:#1f2937;">' +
+          '<div style="font-weight:800;color:#0f5132;margin-bottom:4px;">&#128202; Ikhtisar Cepat Seluruh Data</div>' +
+          '<div>&bull; <b>Jamaah Terdaftar:</b> ' + members.length + ' orang (' + cKholifah + ' Kholifah, ' + cSyarifah + ' Syarifah, ' + Math.max(0, members.length - cKholifah - cSyarifah) + ' Jamaah)</div>' +
+          '<div>&bull; <b>Rumah Ibadah Suluk:</b> ' + houses.length + ' lokasi | Total pendaftar: ' + regs.length + ' (ACC: ' + cAcc + ', Menunggu: ' + cWait + ', Batal: ' + cCancel + ')</div>' +
+          '<div>&bull; <b>Total Infaq Uang:</b> ' + fmtRp(cTotalUang) + ' | Infaq Barang: ' + cTotalBarang + ' kiriman</div>' +
+          '<div>&bull; <b>Susunan Kepengurusan:</b> ' + orgs.length + ' pengurus (' + cPusat + ' Pusat, ' + cDaerah + ' Daerah)</div>' +
+          '<div>&bull; <b>Pengumuman &amp; Dokumentasi:</b> ' + anns.length + ' foto pengumuman, ' + feed.length + ' dokumentasi galeri</div>' +
+        '</div>' +
+        '<div style="font-size:11.5px;color:#475569;text-align:center;">Pilih tab <b>Jamaah</b>, <b>Infaq</b>, <b>Suluk</b>, <b>Pengurus</b>, atau <b>Pengumuman</b> di atas untuk melihat daftar lengkapnya.</div>';
+      return;
+    }
+
+    if (currentMTab === "jamaah") {
+      const list = members.filter(m => match(m.name) || match(m.phone) || match(m.status) || match(m.region) || match(m.address) || match(m.memberNo));
+      if (!list.length) { wrap.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;padding:12px;">Tidak ada data jamaah yang cocok.</div>'; return; }
+      wrap.innerHTML = list.map(m => {
+        const st = String(m.status || "jamaah").toUpperCase();
+        const badge = st === "KHOLIFAH" ? "#0f5132" : (st === "SYARIFAH" ? "#92400e" : "#1b3b7a");
+        return '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:3.5px solid ' + badge + ';border-radius:8px;padding:9px 11px;font-size:12px;color:#111827;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<b>' + esc(m.name || "-") + '</b>' +
+            '<span style="background:' + badge + ';color:#fff;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;">' + esc(st) + '</span>' +
+          '</div>' +
+          '<div style="color:#374151;font-size:11.5px;margin-top:3px;">' +
+            (m.memberNo ? 'No: ' + esc(m.memberNo) + ' &bull; ' : '') +
+            'HP: ' + esc(m.phone || "-") +
+            (m.region || m.address ? ' &bull; ' + esc(m.region || m.address) : '') +
+          '</div>' +
+        '</div>';
+      }).join("");
+      return;
+    }
+
+    if (currentMTab === "infaq") {
+      const list = infaq.filter(it => match(it.donorName) || match(it.receiverName) || match(it.location) || match(it.barangDesc) || match(it.date));
+      if (!list.length) { wrap.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;padding:12px;">Belum ada data infaq &amp; shodaqoh.</div>'; return; }
+      wrap.innerHTML = list.map(it => {
+        const isU = it.type === "uang";
+        return '<div style="background:#f8fafc;border:1px solid #c9972c;border-left:3.5px solid ' + (isU ? "#0f5132" : "#92400e") + ';border-radius:8px;padding:9px 11px;font-size:12px;color:#111827;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<b style="color:#0f5132;">' + (isU ? fmtRp(it.nominal) : esc(it.barangDesc || "Barang")) + '</b>' +
+            '<span style="font-size:10.5px;color:#64748b;">' + esc(it.date || "-") + '</span>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:#374151;margin-top:3px;">' +
+            'Penginput: <b>' + esc(it.donorName || "-") + '</b> &bull; Penerima: <b>' + esc(it.receiverName || "-") + '</b><br>' +
+            'Lokasi: ' + esc(it.location || "-") +
+            (it.photoUrl ? ' &bull; <a href="' + esc(it.photoUrl) + '" target="_blank" rel="noopener" style="color:#1b3b7a;font-weight:700;">Lihat Bukti</a>' : '') +
+          '</div>' +
+        '</div>';
+      }).join("");
+      return;
+    }
+
+    if (currentMTab === "suluk") {
+      const list = regs.filter(r => match(r.memberName || r.name) || match(r.houseName) || match(r.status) || match(r.phone));
+      let htmlOut = houses.length
+        ? '<div style="font-size:11.5px;font-weight:800;color:#0f5132;margin-bottom:4px;">Lokasi Rumah Ibadah Suluk (' + houses.length + ')</div>' +
+          houses.map(h => '<div style="background:#fffbeb;border:1px solid #c9972c;border-radius:8px;padding:7px 10px;font-size:11.5px;color:#111827;"><b>' + esc(h.name || "-") + '</b> &bull; ' + esc(h.address || "-") + (h.startDate ? ' (' + esc(h.startDate) + ' s/d ' + esc(h.endDate || "-") + ')' : '') + '</div>').join("")
+        : '';
+      htmlOut += '<div style="font-size:11.5px;font-weight:800;color:#1b3b7a;margin:8px 0 4px;">Pendaftar Suluk (' + list.length + ')</div>';
+      if (!list.length) {
+        htmlOut += '<div style="text-align:center;color:#64748b;font-size:12px;padding:8px;">Belum ada data pendaftaran suluk.</div>';
+      } else {
+        htmlOut += list.map(r => {
+          const st = String(r.status || "pending").toUpperCase();
+          const col = st === "ACC" ? "#059669" : (st.includes("BATAL") || st.includes("CANCEL") ? "#dc2626" : "#d97706");
+          return '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:3.5px solid ' + col + ';border-radius:8px;padding:8px 10px;font-size:11.5px;color:#111827;">' +
+            '<div style="display:flex;justify-content:space-between;"><b>' + esc(r.memberName || r.name || "-") + '</b><span style="font-weight:800;color:' + col + ';">' + esc(st) + '</span></div>' +
+            '<div style="color:#374151;margin-top:2px;">' + esc(r.houseName || "-") + (r.phone ? ' &bull; ' + esc(r.phone) : '') + (r.cancelReason ? '<br>Alasan batal: ' + esc(r.cancelReason) : '') + '</div>' +
+          '</div>';
+        }).join("");
+      }
+      wrap.innerHTML = htmlOut;
+      return;
+    }
+
+    if (currentMTab === "pengurus") {
+      const list = orgs.filter(o => match(o.name) || match(o.role) || match(o.tier) || match(o.note));
+      if (!list.length) { wrap.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;padding:12px;">Belum ada data pengurus.</div>'; return; }
+      wrap.innerHTML = list.map(o => {
+        const tierLabel = o.tier === "pusat" ? "PUSAT" : "DAERAH";
+        const col = o.tier === "pusat" ? "#0f5132" : "#1b3b7a";
+        return '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:3.5px solid ' + col + ';border-radius:8px;padding:8px 10px;font-size:12px;color:#111827;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><b>' + esc(o.role || "-") + '</b><span style="background:' + col + ';color:#fff;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;">' + tierLabel + '</span></div>' +
+          '<div style="color:#111827;margin-top:2px;font-weight:700;">' + esc(o.name || "-") + '</div>' +
+          (o.note ? '<div style="color:#64748b;font-size:11px;margin-top:2px;">' + esc(o.note) + '</div>' : '') +
+        '</div>';
+      }).join("");
+      return;
+    }
+
+    if (currentMTab === "info") {
+      const list = anns.filter(a => match(a.title) || match(a.desc));
+      let htmlOut = '<div style="background:#ecfdf5;border:1px solid #059669;border-radius:8px;padding:8px 10px;font-size:12px;color:#065f46;"><b>SK Resmi Aktif:</b> Keputusan Mursyid No. 89/SK/M/XII/2026 (Jadwal Ramadhan, Idul Fitri &amp; Idul Adha 1448 H / 2027 M)</div>';
+      htmlOut += list.map(a =>
+        '<div style="background:#f8fafc;border:1px solid #c9972c;border-radius:8px;padding:8px 10px;font-size:12px;color:#111827;">' +
+          '<b>' + esc(a.title || "Pengumuman") + '</b>' +
+          (a.desc ? '<div style="font-size:11.5px;color:#374151;margin-top:2px;">' + esc(a.desc) + '</div>' : '') +
+          (a.url ? '<div style="margin-top:4px;"><a href="' + esc(a.url) + '" target="_blank" rel="noopener" style="color:#1b3b7a;font-size:11.5px;font-weight:700;">Lihat Foto Pengumuman</a></div>' : '') +
+        '</div>'
+      ).join("");
+      wrap.innerHTML = htmlOut;
+    }
+  }
+
+  window.refreshMursyidDashboard = renderMursyidDashboard;
+
+  document.querySelectorAll("#mursyidTabRow .filter-pill").forEach(btn => {
+    btn.onclick = () => {
+      currentMTab = btn.getAttribute("data-mtab") || "ringkas";
+      document.querySelectorAll("#mursyidTabRow .filter-pill").forEach(b => b.classList.toggle("active", b === btn));
+      renderMursyidDashboard();
+    };
+  });
+
+  const sInput = document.getElementById("mursyidSearchInput");
+  if (sInput) {
+    sInput.oninput = () => {
+      searchQ = sInput.value || "";
+      renderMursyidDashboard();
+    };
+  }
+
+  renderMursyidDashboard();
 })();
 </script>
 </body>
